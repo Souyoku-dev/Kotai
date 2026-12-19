@@ -170,10 +170,10 @@ const createController = (canvas: HTMLCanvasElement): Controller | null => {
   const uBlush = gl.getUniformLocation(program, "uBlush");
   const uAurora = gl.getUniformLocation(program, "uAurora");
   const uWhite = gl.getUniformLocation(program, "uWhite");
-  const pinkRgb = readCssColorRgb("--dawn-pink");
-  const blushRgb = readCssColorRgb("--dawn-blush");
-  const auroraRgb = readCssColorRgb("--aurora");
-  const whiteRgb = readCssColorRgb("--dawn-white");
+  const pinkRgb = readCssColorRgb("--horizon-pink");
+  const blushRgb = readCssColorRgb("--twilight-lilac");
+  const auroraRgb = readCssColorRgb("--violet-dusk");
+  const whiteRgb = readCssColorRgb("--starlight");
   gl.uniform3f(uPink, pinkRgb[0], pinkRgb[1], pinkRgb[2]);
   gl.uniform3f(uBlush, blushRgb[0], blushRgb[1], blushRgb[2]);
   gl.uniform3f(uAurora, auroraRgb[0], auroraRgb[1], auroraRgb[2]);
