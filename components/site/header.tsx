@@ -24,6 +24,7 @@ const NAV_LINKS = [
   { label: "Demo", href: "/demo" },
   { label: "How it works", href: "/how-it-works" },
   { label: "Network", href: "/network" },
+  { label: "Mission Control", href: "/agents" },
   { label: "Credits", href: "/credits" },
 ] as const;
 
