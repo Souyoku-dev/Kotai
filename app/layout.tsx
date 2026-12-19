@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Michroma, Noto_Sans_JP } from "next/font/google";
+import { Funnel_Display, Geist, Geist_Mono, Noto_Sans_JP } from "next/font/google";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { PageTransition } from "@/components/site/page-transition";
@@ -16,8 +16,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const michroma = Michroma({
-  weight: "400",
+// TODO: Load Nasalization here for the KŌTAI hero wordmark only.
+const funnelDisplay = Funnel_Display({
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
@@ -40,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${michroma.variable} ${notoSansJP.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${funnelDisplay.variable} ${notoSansJP.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <SpaceSky />

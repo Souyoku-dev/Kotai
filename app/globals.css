@@ -5,9 +5,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -69,6 +69,7 @@
 
   --background: color-mix(in srgb, var(--ink) 85%, var(--dusk-blue));
   --foreground: var(--starlight);
+  --hairline: color-mix(in srgb, var(--starlight) 15%, transparent);
   --card-foreground: var(--starlight);
   --popover: var(--card);
   --popover-foreground: var(--starlight);
@@ -118,8 +119,17 @@
   h1,
   h2 {
     font-family: var(--font-display), var(--font-geist-sans), sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+  }
+  h1 {
+    font-size: clamp(44px, 6.2vw, 96px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+  h2 {
+    font-size: clamp(32px, 4.2vw, 64px);
+    line-height: 1.06;
   }
   html {
     @apply font-sans;

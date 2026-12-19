@@ -95,6 +95,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: Warm nebula core rendered with a slightly darker centre (`0.65×` vs `1.0×` ring alpha) spotted in the `/agents` screenshot; brightened core gradient stop to `1.15×` so it glows outward naturally.
 - Iteration / what we changed after review: None yet (PR pending human review).
 
+### 15:32 · Orbital Instrument restyle: type, hairlines, numbered levels, live telemetry (Trishanth, feat/orbital-instrument)
+- Goal: Restyle KŌTAI to the precise "Orbital Instrument" aesthetic over the deep-space purple nebula sky (Turion Space / UN data-storytelling feel): Funnel Display headings, square corners, 1px hairlines, numbered scroll levels, and a live keyless telemetry strip.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Branch `feat/orbital-instrument` (do not edit `spine-scene.tsx`, `nebula-plants.tsx`, `dot-wordmark.tsx`, or `components/agents`); load `Funnel Display` (`--font-display`) replacing `Michroma`; restyle navbar to thin square-edged bar with hairline border and outline CTA; add home hero + fixed left 001–005 scroll index; add `/api/telemetry` route and `TelemetryStrip` (ISS velocity, NASA EONET open events, Launch Library 2 next launch, NASA NeoWs asteroids with caching and no fake numbers); restyle placeholder pages and footer text rows; log sources in `RESOURCES.md`; build, screenshot 5 views, self-critique, log, commit, push, and open a PR.
+- Result: Implemented full Orbital Instrument design language, live cached `/api/telemetry` route with graceful `CACHED` fallback (never fabricates numbers), fixed bottom `TelemetryStrip`, hero overlay + scroll-synced 001–005 index, square hairline navbar, restyled subpages, and updated footer rows while keeping the dot wordmark and 3D scene untouched. Logged all 4 APIs in `RESOURCES.md`.
+- Test / verification: `npm run build` passed (`10/10` pages, `/api/telemetry` dynamic). Captured 5 `1440×900` screenshots (`0` console errors, no Next.js dev issue badge): hero, mid-spine with `003 EARTH` active, telemetry strip close-up, footer, and `/credits`.
+- Issues and fixes: Self-critique spotted body text falling back to system serif because `@theme inline` had a self-referencing `--font-sans: var(--font-sans);` — fixed to `var(--font-geist-sans)` and `--font-heading: var(--font-display)`. Also increased footer top padding (`pt-14` → `pt-24`) so `"From your city to the cosmos."` clears the fixed header cleanly when scrolled to bottom. Note: `/api/telemetry` returned `null` (`CACHED`) inside the network-blocked local dev sandbox; live data fetches normally with network access.
+- Iteration / what we changed after review: None yet (PR pending human review).
+
 ## Entry template
 
 ```

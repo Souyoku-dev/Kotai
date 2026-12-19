@@ -25,18 +25,20 @@ const COLUMN_TWO = [
 export function Footer() {
   return (
     <footer
-      className="relative flex min-h-screen flex-col justify-between overflow-hidden px-[6vw] pt-12 pb-10 max-md:min-h-0 max-md:gap-16 max-md:pt-10 max-md:pb-8"
+      className="relative flex min-h-screen flex-col justify-between overflow-hidden border-t px-[6vw] pt-24 pb-16 max-md:min-h-0 max-md:gap-16 max-md:pt-16 max-md:pb-14"
       style={{
+        borderColor: "color-mix(in srgb, var(--starlight) 15%, transparent)",
         color: "var(--starlight)",
       }}
     >
-      {/* Top centred line */}
+      {/* Top centred line in Funnel Display sentence case */}
       <p
-        className="text-center text-xs font-medium uppercase"
+        className="text-center font-medium tracking-[-0.025em]"
         style={{
           color: "var(--starlight)",
           fontFamily: "var(--font-display), var(--font-geist-sans), sans-serif",
-          letterSpacing: "0.08em",
+          fontSize: "clamp(28px, 3vw, 44px)",
+          lineHeight: 1.1,
         }}
       >
         From your city to the cosmos.
@@ -49,8 +51,11 @@ export function Footer() {
 
       {/* Bottom area */}
       <div
-        className="flex flex-col gap-10 max-md:gap-8"
-        style={{ color: "var(--starlight)" }}
+        className="flex flex-col gap-10 border-t pt-8 max-md:gap-8"
+        style={{
+          borderColor: "color-mix(in srgb, var(--starlight) 15%, transparent)",
+          color: "var(--starlight)",
+        }}
       >
         <div className="flex items-end justify-between gap-12 max-md:flex-col max-md:items-start max-md:gap-8">
           {/* Left: 2x2 gooey logo mark + vertical divider + two-line tagline */}
@@ -113,7 +118,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-block py-0.5 text-sm opacity-90 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
+                    className="inline-block py-0.5 font-mono text-[11px] uppercase tracking-[0.18em] opacity-80 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
                   >
                     {item.label}
                   </Link>
@@ -129,12 +134,12 @@ export function Footer() {
                       href={item.href}
                       target={item.external ? "_blank" : undefined}
                       rel={item.external ? "noopener noreferrer" : undefined}
-                      className="inline-block py-0.5 text-sm opacity-90 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
+                      className="inline-block py-0.5 font-mono text-[11px] uppercase tracking-[0.18em] opacity-80 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
                     >
                       {item.label}
                     </a>
                   ) : (
-                    <span className="inline-block py-0.5 text-sm opacity-90">
+                    <span className="inline-block py-0.5 font-mono text-[11px] uppercase tracking-[0.18em] opacity-80">
                       {item.label}
                     </span>
                   )}
