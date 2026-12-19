@@ -104,6 +104,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: First `npm run build` timed out downloading a `Noto Sans JP` `.woff2` chunk from Google Fonts; retrying the build succeeded cleanly.
 - Iteration / what we changed after review: None yet (PR pending human review).
 
+### 19:52 · Ask KŌTAI page with mock agent answers (Trishanth, feat/ask-page)
+- Goal: Build the `/ask` page where students ask space questions and get answers with clickable, source-backed numbers and an expandable agent transmission log.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Branch `feat/ask-page` from updated `main`; create only `lib/mock/ask.ts`, `components/ask/*`, and `app/ask/page.tsx` using CSS variables only, Michroma/Geist/Geist Mono, Motion (<200ms, reduced-motion aware), keyboard-accessible fact popovers, `aria-live` region, and `--twilight-lilac` focus ring; verify lint/tsc/build and capture 4 screenshots; log, commit `"Ask page with mock agent answers"`, push, and open a PR without merging.
+- Result: Added `lib/mock/ask.ts` (typed `Fact`, `Step`, `AskResponse`, 6 starter questions, and `mockAsk` with 4 keyword-matched SAMPLE responses including a Checker `rejected` → `retry` → `done` flow on asteroids, plus a fallback), `components/ask/fact-chip.tsx` (dotted-underlined clickable values opening a keyboard-accessible source popover), `components/ask/ask-client.tsx` (empty state, conversation list, animated 4-agent loading strip, verified line, follow-up chips, collapsed transmission log, sticky rounded input, `aria-live` announcements), and `app/ask/page.tsx`.
+- Test / verification: `tsc --noEmit`, `eslint` on new files, and `npm run build` (`10/10` static pages including `/ask`) all passed. Browser verified at `1440×900` (empty state, popover open on `1,120,000 km`, expanded transmission log with rejected step in `--horizon-pink`) and `390×844` (mobile answer), with zero JS console errors.
+- Issues and fixes: ESLint flagged synchronous `setActiveAgentIndex(0)` inside `useEffect` in `ask-client.tsx`; moved the reset into `submitQuestion` and re-ran lint + build cleanly.
+- Iteration / what we changed after review: None yet (PR pending human review).
+
 ## Entry template
 
 ```

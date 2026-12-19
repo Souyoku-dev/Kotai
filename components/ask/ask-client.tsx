@@ -1,0 +1,387 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  STARTER_QUESTIONS,
+  mockAsk,
+  type AskResponse,
+  type Fact,
+  type Step,
+} from "@/lib/mock/ask";
+import { FactChip } from "@/components/ask/fact-chip";
+
+const AGENTS: Step["agent"][] = ["Guide", "Fetcher", "Explainer", "Checker"];
+
+type Message =
+  | { id: string; role: "user"; text: string }
+  | { id: string; role: "assistant"; response: AskResponse };
+
+function renderAnswerWithFacts(answer: string, facts: Fact[]): ReactNode[] {
+  const factMap = new Map(facts.map((fact) => [fact.id, fact]));
+  const parts = answer.split(/(\{\{[^}]+\}\})/g);
+
+  return parts.map((part, index) => {
+    const match = /^\{\{([^}]+)\}\}$/.exec(part);
+    if (!match) return <span key={index}>{part}</span>;
+    const fact = factMap.get(match[1]);
+    if (!fact) return <span key={index}>{part}</span>;
+    return <FactChip key={`${fact.id}-${index}`} fact={fact} />;
+  });
+}
+
+function AnswerCard({
+  response,
+  onSelectFollowUp,
+  disabled,
+}: {
+  response: AskResponse;
+  onSelectFollowUp: (question: string) => void;
+  disabled: boolean;
+}) {
+  const [logOpen, setLogOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+      animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+      className="max-w-[92%] self-start rounded-2xl border p-4 sm:p-5"
+      style={{
+        backgroundColor: "color-mix(in srgb, var(--ink) 62%, var(--dusk-blue))",
+        borderColor: "color-mix(in srgb, var(--starlight) 14%, transparent)",
+        color: "var(--starlight)",
+      }}
+    >
+      <p className="font-sans text-[15px] leading-relaxed sm:text-base">
+        {renderAnswerWithFacts(response.answer, response.facts)}
+      </p>
+
+      {response.verified ? (
+        <p
+          className="font-mono mt-3 text-[11px] tracking-[0.06em]"
+          style={{ color: "var(--twilight-lilac)" }}
+        >
+          ✓ Every number verified by the Checker
+        </p>
+      ) : null}
+
+      {response.followUps.length > 0 ? (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {response.followUps.map((question) => (
+            <button
+              key={question}
+              type="button"
+              disabled={disabled}
+              onClick={() => onSelectFollowUp(question)}
+              className="font-sans cursor-pointer rounded-full border px-3 py-1.5 text-xs transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{
+                backgroundColor: "color-mix(in srgb, var(--violet-dusk) 14%, transparent)",
+                borderColor: "color-mix(in srgb, var(--starlight) 18%, transparent)",
+                color: "var(--starlight)",
+                outlineColor: "var(--twilight-lilac)",
+              }}
+            >
+              {question}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <div
+        className="mt-4 border-t pt-3"
+        style={{ borderColor: "color-mix(in srgb, var(--starlight) 12%, transparent)" }}
+      >
+        <button
+          type="button"
+          aria-expanded={logOpen}
+          onClick={() => setLogOpen((prev) => !prev)}
+          className="font-mono inline-flex cursor-pointer items-center gap-1.5 rounded-sm text-[11px] tracking-[0.08em] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{
+            color: "color-mix(in srgb, var(--starlight) 78%, transparent)",
+            outlineColor: "var(--twilight-lilac)",
+          }}
+        >
+          <span>Transmission log {logOpen ? "▾" : "▸"}</span>
+        </button>
+
+        <AnimatePresence initial={false}>
+          {logOpen ? (
+            <motion.ul
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+              animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 2 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
+              className="mt-3 space-y-2"
+            >
+              {response.steps.map((step, idx) => {
+                const isRejected = step.status === "rejected";
+                const accent = isRejected
+                  ? "var(--horizon-pink)"
+                  : step.status === "retry"
+                    ? "var(--twilight-lilac)"
+                    : "var(--starlight)";
+
+                return (
+                  <li
+                    key={`${step.agent}-${step.status}-${idx}`}
+                    className="rounded-lg border px-3 py-2 text-xs"
+                    style={{
+                      backgroundColor: "color-mix(in srgb, var(--ink) 70%, transparent)",
+                      borderColor: isRejected
+                        ? "color-mix(in srgb, var(--horizon-pink) 45%, transparent)"
+                        : "color-mix(in srgb, var(--starlight) 12%, transparent)",
+                    }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className="font-mono text-[11px] font-medium"
+                        style={{ color: accent }}
+                      >
+                        {step.agent} · {step.status}
+                      </span>
+                      <span
+                        className="font-mono text-[10px]"
+                        style={{ color: "color-mix(in srgb, var(--starlight) 60%, transparent)" }}
+                      >
+                        {step.ms} ms
+                      </span>
+                    </div>
+                    <p
+                      className="font-sans mt-1 leading-snug"
+                      style={{ color: isRejected ? "var(--horizon-pink)" : "color-mix(in srgb, var(--starlight) 82%, transparent)" }}
+                    >
+                      {step.note}
+                    </p>
+                  </li>
+                );
+              })}
+            </motion.ul>
+          ) : null}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+}
+
+export function AskClient() {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [activeAgentIndex, setActiveAgentIndex] = useState(0);
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+  const idCounter = useRef(0);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!loading) return;
+
+    const interval = setInterval(() => {
+      setActiveAgentIndex((prev) => (prev + 1) % AGENTS.length);
+    }, 360);
+
+    return () => clearInterval(interval);
+  }, [loading]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "end",
+    });
+  }, [messages, loading, prefersReducedMotion]);
+
+  async function submitQuestion(raw: string) {
+    const question = raw.trim();
+    if (!question || loading) return;
+
+    const userId = `u-${++idCounter.current}`;
+    setInput("");
+    setMessages((prev) => [...prev, { id: userId, role: "user", text: question }]);
+    setActiveAgentIndex(0);
+    setLoading(true);
+    setLiveAnnouncement("KŌTAI agents are working on your question.");
+
+    try {
+      const response = await mockAsk(question);
+      const assistantId = `a-${++idCounter.current}`;
+      setMessages((prev) => [
+        ...prev,
+        { id: assistantId, role: "assistant", response },
+      ]);
+      const status = response.verified
+        ? "New verified answer from KŌTAI."
+        : "New answer from KŌTAI.";
+      setLiveAnnouncement(status);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void submitQuestion(input);
+  }
+
+  return (
+    <div className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-[760px] flex-col px-4 pt-28 pb-8 sm:px-6">
+      <header className="mb-8 text-center">
+        <h1
+          className="text-3xl tracking-[0.08em] uppercase sm:text-4xl"
+          style={{
+            fontFamily: "var(--font-display), var(--font-geist-sans), sans-serif",
+            color: "var(--starlight)",
+          }}
+        >
+          ASK KŌTAI
+        </h1>
+        <p
+          className="font-sans mx-auto mt-3 max-w-[560px] text-sm leading-relaxed sm:text-[15px]"
+          style={{ color: "color-mix(in srgb, var(--starlight) 78%, transparent)" }}
+        >
+          Space questions answered with live NASA and ISRO data. Every number
+          verified.
+        </p>
+      </header>
+
+      <div aria-live="polite" className="sr-only">
+        {liveAnnouncement}
+      </div>
+
+      <section className="flex flex-1 flex-col gap-4 pb-6">
+        {messages.length === 0 && !loading ? (
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+            className="flex flex-wrap justify-center gap-2.5 py-6"
+          >
+            {STARTER_QUESTIONS.map((question) => (
+              <button
+                key={question}
+                type="button"
+                onClick={() => void submitQuestion(question)}
+                className="font-sans cursor-pointer rounded-full border px-4 py-2 text-xs transition-opacity hover:opacity-90 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{
+                  backgroundColor: "color-mix(in srgb, var(--ink) 55%, var(--dusk-blue))",
+                  borderColor: "color-mix(in srgb, var(--starlight) 18%, transparent)",
+                  color: "var(--starlight)",
+                  outlineColor: "var(--twilight-lilac)",
+                }}
+              >
+                {question}
+              </button>
+            ))}
+          </motion.div>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {messages.map((message) =>
+              message.role === "user" ? (
+                <motion.div
+                  key={message.id}
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                  animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
+                  className="font-sans max-w-[85%] self-end rounded-2xl rounded-br-sm border px-4 py-2.5 text-sm sm:text-[15px]"
+                  style={{
+                    backgroundColor: "color-mix(in srgb, var(--violet-dusk) 26%, var(--ink))",
+                    borderColor: "color-mix(in srgb, var(--twilight-lilac) 35%, transparent)",
+                    color: "var(--starlight)",
+                  }}
+                >
+                  {message.text}
+                </motion.div>
+              ) : (
+                <AnswerCard
+                  key={message.id}
+                  response={message.response}
+                  onSelectFollowUp={(q) => void submitQuestion(q)}
+                  disabled={loading}
+                />
+              )
+            )}
+
+            {loading ? (
+              <motion.div
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
+                className="font-mono flex flex-wrap items-center gap-2 self-start rounded-2xl border px-4 py-3 text-xs tracking-[0.06em]"
+                style={{
+                  backgroundColor: "color-mix(in srgb, var(--ink) 62%, var(--dusk-blue))",
+                  borderColor: "color-mix(in srgb, var(--starlight) 14%, transparent)",
+                }}
+              >
+                {AGENTS.map((agent, index) => {
+                  const isActive = index === activeAgentIndex;
+                  return (
+                    <span key={agent} className="inline-flex items-center gap-2">
+                      <span
+                        className="transition-opacity duration-150"
+                        style={{
+                          color: isActive
+                            ? "var(--twilight-lilac)"
+                            : "color-mix(in srgb, var(--starlight) 42%, transparent)",
+                        }}
+                      >
+                        {agent}
+                      </span>
+                      {index < AGENTS.length - 1 ? (
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            color: "color-mix(in srgb, var(--starlight) 28%, transparent)",
+                          }}
+                        >
+                          →
+                        </span>
+                      ) : null}
+                    </span>
+                  );
+                })}
+              </motion.div>
+            ) : null}
+          </div>
+        )}
+        <div ref={endRef} />
+      </section>
+
+      <form
+        onSubmit={handleFormSubmit}
+        className="sticky bottom-4 z-20 mt-auto flex items-center gap-2 rounded-full border p-1.5 pl-4 backdrop-blur-md"
+        style={{
+          backgroundColor: "color-mix(in srgb, var(--ink) 80%, var(--dusk-blue))",
+          borderColor: "color-mix(in srgb, var(--starlight) 20%, transparent)",
+        }}
+      >
+        <input
+          type="text"
+          value={input}
+          disabled={loading}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder="Ask KŌTAI anything about space…"
+          aria-label="Ask KŌTAI anything about space"
+          className="font-sans min-w-0 flex-1 bg-transparent text-sm placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+          style={{
+            color: "var(--starlight)",
+            outlineColor: "var(--twilight-lilac)",
+          }}
+        />
+        <button
+          type="submit"
+          disabled={loading || !input.trim()}
+          className="font-mono shrink-0 cursor-pointer rounded-full border px-4 py-2 text-xs font-medium tracking-[0.06em] uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{
+            backgroundColor: "color-mix(in srgb, var(--twilight-lilac) 22%, var(--ink))",
+            borderColor: "color-mix(in srgb, var(--twilight-lilac) 50%, transparent)",
+            color: "var(--starlight)",
+            outlineColor: "var(--twilight-lilac)",
+          }}
+        >
+          Send
+        </button>
+      </form>
+    </div>
+  );
+}
