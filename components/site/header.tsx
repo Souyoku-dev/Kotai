@@ -164,8 +164,8 @@ export function Header() {
     NAV_LINKS.find((link) => link.href === pathname)?.href ?? null;
   const highlightedHref = hoveredHref ?? activeHref;
 
-  // Raise smoked glass opacity when scrolled (82%).
-  const glassOpacity = isScrolled ? 82 : 70;
+  // Smoked glass opacity: 35% at rest, 50% when scrolled.
+  const glassOpacity = isScrolled ? 50 : 35;
   const glassBackground = `color-mix(in srgb, var(--ink) ${glassOpacity}%, transparent)`;
   const pillShadow =
     "0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent), 0 20px 48px color-mix(in srgb, var(--ink) 25%, transparent), 0 4px 16px color-mix(in srgb, var(--ink) 18%, transparent)";
@@ -202,8 +202,8 @@ export function Header() {
           style={
             {
               "--pill-bg": glassBackground,
-              backdropFilter: "blur(18px) saturate(140%)",
-              WebkitBackdropFilter: "blur(18px) saturate(140%)",
+              backdropFilter: "blur(22px) saturate(160%)",
+              WebkitBackdropFilter: "blur(22px) saturate(160%)",
               color: "var(--starlight)",
               boxShadow: pillShadow,
             } as CSSProperties

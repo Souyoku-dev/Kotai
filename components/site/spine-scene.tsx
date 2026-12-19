@@ -26,16 +26,13 @@ interface SpineSceneProps {
 }
 
 interface PaletteColors {
-  violet: string;
+  duskBlue: string;
+  violetDusk: string;
+  twilightLilac: string;
+  horizonPink: string;
+  lastLight: string;
+  starlight: string;
   ink: string;
-  dawnBlush: string;
-  dawnPink: string;
-  dawnRose: string;
-  dawnMauve: string;
-  dawnViolet: string;
-  aurora: string;
-  verified: string;
-  lavender: string;
 }
 
 interface VertebraRecord {
@@ -51,16 +48,13 @@ interface VertebraRecord {
 function readThemeColors(): PaletteColors {
   const styles = getComputedStyle(document.documentElement);
   return {
-    violet: styles.getPropertyValue("--violet").trim(),
+    duskBlue: styles.getPropertyValue("--dusk-blue").trim(),
+    violetDusk: styles.getPropertyValue("--violet-dusk").trim(),
+    twilightLilac: styles.getPropertyValue("--twilight-lilac").trim(),
+    horizonPink: styles.getPropertyValue("--horizon-pink").trim(),
+    lastLight: styles.getPropertyValue("--last-light").trim(),
+    starlight: styles.getPropertyValue("--starlight").trim(),
     ink: styles.getPropertyValue("--ink").trim(),
-    dawnBlush: styles.getPropertyValue("--dawn-blush").trim(),
-    dawnPink: styles.getPropertyValue("--dawn-pink").trim(),
-    dawnRose: styles.getPropertyValue("--dawn-rose").trim(),
-    dawnMauve: styles.getPropertyValue("--dawn-mauve").trim(),
-    dawnViolet: styles.getPropertyValue("--dawn-violet").trim(),
-    aurora: styles.getPropertyValue("--aurora").trim(),
-    verified: styles.getPropertyValue("--verified").trim(),
-    lavender: styles.getPropertyValue("--lavender").trim(),
   };
 }
 
@@ -155,16 +149,17 @@ const DAWN_BG_VERTEX = /* glsl */ `
   }
 `;
 
-// Exact piecewise sRGB <-> Linear match to CSS body background-attachment: fixed
-const DAWN_BG_FRAGMENT = /* glsl */ `
+// Exact piecewise sRGB <-> Linear match to CSS body dusk sky background-attachment: fixed
+const DUSK_BG_FRAGMENT = /* glsl */ `
   uniform vec2 uResolution;
   uniform vec4 uCanvasRect; // x=left, y=top, z=width, w=height (CSS px)
   uniform vec2 uViewport;   // x=innerWidth, y=innerHeight (CSS px)
-  uniform vec3 uBlush;
-  uniform vec3 uPink;
-  uniform vec3 uRose;
-  uniform vec3 uMauve;
-  uniform vec3 uViolet;
+  uniform vec3 uDuskBlue;
+  uniform vec3 uVioletDusk;
+  uniform vec3 uTwilightLilac;
+  uniform vec3 uHorizonPink;
+  uniform vec3 uLastLight;
+  uniform vec3 uInk;
 
   vec3 linearToSrgb(vec3 c) {
     vec3 safe = max(c, vec3(0.0));
@@ -182,40 +177,56 @@ const DAWN_BG_FRAGMENT = /* glsl */ `
     float screenX = (uCanvasRect.x + canvasUv.x * uCanvasRect.z) / max(uViewport.x, 1.0);
     float screenY = (uCanvasRect.y + (1.0 - canvasUv.y) * uCanvasRect.w) / max(uViewport.y, 1.0);
 
-    vec3 sBlush = linearToSrgb(uBlush);
-    vec3 sPink = linearToSrgb(uPink);
-    vec3 sRose = linearToSrgb(uRose);
-    vec3 sMauve = linearToSrgb(uMauve);
-    vec3 sViolet = linearToSrgb(uViolet);
+    vec3 sBlue = linearToSrgb(uDuskBlue);
+    vec3 sViolet = linearToSrgb(uVioletDusk);
+    vec3 sLilac = linearToSrgb(uTwilightLilac);
+    vec3 sPink = linearToSrgb(uHorizonPink);
+    vec3 sLast = linearToSrgb(uLastLight);
+    vec3 sInk = linearToSrgb(uInk);
 
-    vec3 col = sBlush;
-    if (screenY < 0.22) {
-      col = mix(sBlush, sPink, clamp(screenY / 0.22, 0.0, 1.0));
-    } else if (screenY < 0.48) {
-      col = mix(sPink, sRose, (screenY - 0.22) / (0.48 - 0.22));
-    } else if (screenY < 0.74) {
-      col = mix(sRose, sMauve, (screenY - 0.48) / (0.74 - 0.48));
+    // Base vertical dusk gradient
+    vec3 sTop = mix(sInk, sBlue, 0.55);
+    vec3 sMid = mix(sBlue, sViolet, 0.70);
+
+    vec3 col = sTop;
+    if (screenY < 0.36) {
+      col = mix(sTop, sBlue, clamp(screenY / 0.36, 0.0, 1.0));
+    } else if (screenY < 0.72) {
+      col = mix(sBlue, sMid, (screenY - 0.36) / (0.72 - 0.36));
     } else {
-      col = mix(sMauve, sViolet, clamp((screenY - 0.74) / (1.0 - 0.74), 0.0, 1.0));
+      col = sMid;
     }
 
-    // CSS radial-gradient(65% 65% at 15% 85%, color-mix(in srgb, var(--dawn-violet) 40%, transparent) 0%, transparent 70%)
-    vec2 d = vec2((screenX - 0.15) / 0.65, (screenY - 0.85) / 0.65);
+    // Soft bottom horizon glow: --horizon-pink 42% -> --last-light 45%
+    if (screenY > 0.72) {
+      if (screenY < 0.88) {
+        float t = (screenY - 0.72) / (0.88 - 0.72);
+        col = mix(col, sPink, t * 0.42);
+      } else {
+        float t = clamp((screenY - 0.88) / (1.0 - 0.88), 0.0, 1.0);
+        vec3 glowCol = mix(sPink, sLast, t);
+        float glowAlpha = mix(0.42, 0.45, t);
+        col = mix(col, glowCol, glowAlpha);
+      }
+    }
+
+    // Faint upper-right radial --twilight-lilac haze (55% 45% at 82% 18%, 18% -> transparent 72%)
+    vec2 d = vec2((screenX - 0.82) / 0.55, (screenY - 0.18) / 0.45);
     float dist = length(d);
-    float glow = (1.0 - clamp(dist / 0.70, 0.0, 1.0)) * 0.40;
-    col = mix(col, sViolet, glow);
+    float haze = (1.0 - clamp(dist / 0.72, 0.0, 1.0)) * 0.18;
+    col = mix(col, sLilac, haze);
 
     gl_FragColor = vec4(srgbToLinear(col), 1.0);
   }
 `;
 
-function DawnBackdrop({ colors }: { colors: PaletteColors }) {
+function DuskBackdrop({ colors }: { colors: PaletteColors }) {
   const { gl, size } = useThree();
 
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
       vertexShader: DAWN_BG_VERTEX,
-      fragmentShader: DAWN_BG_FRAGMENT,
+      fragmentShader: DUSK_BG_FRAGMENT,
       depthWrite: false,
       depthTest: false,
       toneMapped: false,
@@ -228,11 +239,12 @@ function DawnBackdrop({ colors }: { colors: PaletteColors }) {
         },
         uCanvasRect: { value: new THREE.Vector4(0, 0, size.width, size.height) },
         uViewport: { value: new THREE.Vector2(size.width, size.height) },
-        uBlush: { value: new THREE.Color(colors.dawnBlush) },
-        uPink: { value: new THREE.Color(colors.dawnPink) },
-        uRose: { value: new THREE.Color(colors.dawnRose) },
-        uMauve: { value: new THREE.Color(colors.dawnMauve) },
-        uViolet: { value: new THREE.Color(colors.dawnViolet) },
+        uDuskBlue: { value: new THREE.Color(colors.duskBlue) },
+        uVioletDusk: { value: new THREE.Color(colors.violetDusk) },
+        uTwilightLilac: { value: new THREE.Color(colors.twilightLilac) },
+        uHorizonPink: { value: new THREE.Color(colors.horizonPink) },
+        uLastLight: { value: new THREE.Color(colors.lastLight) },
+        uInk: { value: new THREE.Color(colors.ink) },
       },
     });
   }, [colors, gl, size.width, size.height]);
@@ -291,9 +303,9 @@ function SpineModel({
   const normalMap = useMemo(() => createOrganicNormalMap(512), []);
 
   const sharedMaterial = useMemo(() => {
-    // Dark oil-slick chrome: --ink blended 35% toward --violet
+    // Dark oil-slick chrome: --ink blended 35% toward --violet-dusk
     const chromeColor = new THREE.Color(colors.ink).lerp(
-      new THREE.Color(colors.violet),
+      new THREE.Color(colors.violetDusk),
       0.35
     );
     return new THREE.MeshPhysicalMaterial({
@@ -309,7 +321,7 @@ function SpineModel({
       normalMap,
       normalScale: new THREE.Vector2(0.45, 0.45),
     });
-  }, [colors.ink, colors.violet, normalMap]);
+  }, [colors.ink, colors.violetDusk, normalMap]);
 
   useEffect(() => {
     return () => {
@@ -537,9 +549,9 @@ export default function SpineScene({
   const caOffset = useMemo(() => new THREE.Vector2(0, 0), []);
 
   const envBgColor = useMemo(() => {
-    // Dark base: --ink blended 30% with --violet
-    return new THREE.Color(colors.ink).lerp(new THREE.Color(colors.violet), 0.3);
-  }, [colors.ink, colors.violet]);
+    // Dusk environment base: --dusk-blue mixed 50% with --ink
+    return new THREE.Color(colors.duskBlue).lerp(new THREE.Color(colors.ink), 0.5);
+  }, [colors.duskBlue, colors.ink]);
 
   return (
     <Canvas
@@ -560,15 +572,15 @@ export default function SpineScene({
       }}
       className="h-full w-full"
     >
-      <DawnBackdrop colors={colors} />
+      <DuskBackdrop colors={colors} />
 
-      {/* Oil-slick environment: mostly large soft coloured panels + one thin dim white glint strip */}
+      {/* Dusk oil-slick environment: soft palette panels + one thin white glint strip */}
       <Environment resolution={256} frames={1}>
         <color attach="background" args={[envBgColor]} />
         <Lightformer
           form="rect"
           intensity={1.6}
-          color="#ffffff"
+          color={colors.starlight}
           position={[-5, 4, 3]}
           rotation={[Math.PI / 3.2, Math.PI / 4, 0]}
           scale={[12, 1.2, 1]}
@@ -576,7 +588,7 @@ export default function SpineScene({
         <Lightformer
           form="rect"
           intensity={2.8}
-          color={colors.dawnPink}
+          color={colors.twilightLilac}
           position={[5.5, 3, -1]}
           rotation={[0, -Math.PI / 2.5, 0]}
           scale={[14, 14, 1]}
@@ -584,42 +596,34 @@ export default function SpineScene({
         <Lightformer
           form="rect"
           intensity={2.6}
-          color={colors.violet}
+          color={colors.violetDusk}
           position={[-5.5, 1, 2]}
           rotation={[0, Math.PI / 2.5, 0]}
           scale={[15, 15, 1]}
         />
         <Lightformer
           form="rect"
-          intensity={2.5}
-          color={colors.aurora}
+          intensity={2.4}
+          color={colors.horizonPink}
           position={[4.5, -2, 4]}
           rotation={[0, -Math.PI / 1.35, 0]}
           scale={[13, 14, 1]}
         />
-        {/* Half intensity for --verified so teal blends softly */}
+        {/* Half intensity warm rim in --last-light */}
         <Lightformer
           form="rect"
           intensity={1.2}
-          color={colors.verified}
+          color={colors.lastLight}
           position={[-4.5, -3.5, -3]}
           rotation={[0, Math.PI / 3.2, 0]}
           scale={[14, 13, 1]}
         />
-        <Lightformer
-          form="rect"
-          intensity={2.4}
-          color={colors.lavender}
-          position={[0, -6.5, 1.5]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          scale={[16, 12, 1]}
-        />
       </Environment>
 
       <ambientLight intensity={0.28} />
-      <directionalLight position={[-3, 5, 4]} intensity={1.4} color="#ffffff" />
-      <directionalLight position={[4, 1, -3]} intensity={1.1} color={colors.dawnPink} />
-      <directionalLight position={[-4, -2, 2]} intensity={0.85} color={colors.aurora} />
+      <directionalLight position={[-3, 5, 4]} intensity={1.4} color={colors.starlight} />
+      <directionalLight position={[4, 1, -3]} intensity={1.1} color={colors.horizonPink} />
+      <directionalLight position={[-4, -2, 2]} intensity={0.85} color={colors.twilightLilac} />
 
       <SpineModel
         colors={colors}

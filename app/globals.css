@@ -60,17 +60,15 @@
   --warning: #FFB547;
   --danger: #FF5A4E;
 
-  --dawn-white: #F9F9F9;
-  --dawn-blush: #FBEFF3;
-  --dawn-pink: #F9DAE2;
-  --dawn-rose: #E1ABCD;
-  --dawn-mauve: #B37AB1;
-  --dawn-violet: #B084D3;
-  --dawn-periwinkle: #B4AAEF;
+  --dusk-blue: #354B9A;
+  --violet-dusk: #7773C7;
+  --twilight-lilac: #B69AD8;
+  --horizon-pink: #E99AA7;
+  --last-light: #FF9B5E;
   --ink: #111111;
 
-  --background: var(--dawn-white);
-  --foreground: var(--ink);
+  --background: color-mix(in srgb, var(--dusk-blue) 55%, var(--ink));
+  --foreground: var(--starlight);
   --card-foreground: var(--starlight);
   --popover: var(--card);
   --popover-foreground: var(--starlight);
@@ -107,12 +105,25 @@
     @apply border-border outline-ring/50;
   }
   body {
-    background-color: var(--dawn-blush);
+    background-color: color-mix(in srgb, var(--dusk-blue) 55%, var(--ink));
     background-image:
-      radial-gradient(65% 65% at 15% 85%, color-mix(in srgb, var(--dawn-violet) 40%, transparent) 0%, transparent 70%),
-      linear-gradient(180deg, var(--dawn-blush) 0%, var(--dawn-pink) 22%, var(--dawn-rose) 48%, var(--dawn-mauve) 74%, var(--dawn-violet) 100%);
+      radial-gradient(55% 45% at 82% 18%, color-mix(in srgb, var(--twilight-lilac) 18%, transparent) 0%, transparent 72%),
+      linear-gradient(
+        180deg,
+        transparent 0%,
+        transparent 72%,
+        color-mix(in srgb, var(--horizon-pink) 42%, transparent) 88%,
+        color-mix(in srgb, var(--last-light) 45%, transparent) 100%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--dusk-blue) 55%, var(--ink)) 0%,
+        var(--dusk-blue) 36%,
+        color-mix(in srgb, var(--violet-dusk) 70%, var(--dusk-blue)) 72%,
+        color-mix(in srgb, var(--violet-dusk) 70%, var(--dusk-blue)) 100%
+      );
     background-attachment: fixed;
-    color: var(--ink);
+    color: var(--starlight);
   }
   html {
     @apply font-sans;

@@ -621,7 +621,7 @@ export function DotWordmark() {
                 cx={dot.x}
                 cy={dot.y}
                 r={LATIN_R}
-                fill="var(--ink)"
+                fill="var(--starlight)"
               />
             ))
           : phase === "hold-kanji"
@@ -631,7 +631,7 @@ export function DotWordmark() {
                   cx={dot.x}
                   cy={dot.y}
                   r={KANJI_R}
-                  fill="var(--ink)"
+                  fill="var(--starlight)"
                 />
               ))
             : targets.map((t, idx) => {
@@ -649,7 +649,7 @@ export function DotWordmark() {
                     cx={t.cx}
                     cy={t.cy}
                     r={t.r}
-                    fill="var(--ink)"
+                    fill="var(--starlight)"
                     animate={{ cx: t.cx, cy: t.cy, r: t.r }}
                     transition={transition}
                   />

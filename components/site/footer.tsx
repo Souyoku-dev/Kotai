@@ -27,14 +27,14 @@ export function Footer() {
     <footer
       className="relative flex min-h-screen flex-col justify-between overflow-hidden px-[6vw] pt-12 pb-10 max-md:min-h-0 max-md:gap-16 max-md:pt-10 max-md:pb-8"
       style={{
-        color: "var(--ink)",
+        color: "var(--starlight)",
       }}
     >
       {/* Top centred line */}
       <p
         className="text-center text-xs font-medium tracking-[0.2em] uppercase"
         style={{
-          color: "var(--ink)",
+          color: "var(--starlight)",
         }}
       >
         Every app, protected.
@@ -45,8 +45,11 @@ export function Footer() {
         <DotWordmark />
       </div>
 
-      {/* Bottom area */}
-      <div className="flex flex-col gap-10 max-md:gap-8">
+      {/* Bottom area (sits over lighter horizon glow: --ink passes >= 5.35:1) */}
+      <div
+        className="flex flex-col gap-10 max-md:gap-8"
+        style={{ color: "var(--ink)" }}
+      >
         <div className="flex items-end justify-between gap-12 max-md:flex-col max-md:items-start max-md:gap-8">
           {/* Left: 2x2 gooey logo mark + vertical divider + two-line tagline */}
           <div className="flex items-center gap-4">
@@ -143,7 +146,7 @@ export function Footer() {
         <div
           className="flex flex-col gap-1 text-xs leading-relaxed"
           style={{
-            color: "color-mix(in srgb, var(--ink) 85%, transparent)",
+            color: "var(--ink)",
           }}
         >
           <p>
