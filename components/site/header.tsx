@@ -402,7 +402,7 @@ export function Header() {
             }}
           >
             <ChromeRim className="rounded-full" />
-            <span>Start a scan</span>
+            <span>Start exploring</span>
             <span
               aria-hidden="true"
               className={
@@ -581,7 +581,7 @@ export function Header() {
                     }}
                   >
                     <ChromeRim className="rounded-full" />
-                    <span>Start a scan</span>
+                    <span>Start exploring</span>
                     <span aria-hidden="true">↗</span>
                   </Link>
                 </motion.div>

@@ -37,7 +37,7 @@ export function Footer() {
           color: "var(--starlight)",
         }}
       >
-        Every app, protected.
+        From your city to the cosmos.
       </p>
 
       {/* Middle third: large centred gooey dot-matrix wordmark */}
@@ -95,9 +95,9 @@ export function Footer() {
             />
 
             <p className="text-[17px] leading-snug font-medium">
-              Built to evolve with
+              Every number,
               <br />
-              every attack.
+              verified.
             </p>
           </div>
 
@@ -158,10 +158,6 @@ export function Footer() {
             >
               Credits
             </Link>
-          </p>
-          <p>
-            This product uses data from the NVD API but is not endorsed or
-            certified by the NVD.
           </p>
         </div>
       </div>
