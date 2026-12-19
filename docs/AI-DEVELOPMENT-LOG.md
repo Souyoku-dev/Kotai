@@ -86,6 +86,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: Initial `mv` failed because `~/Downloads/AI-DEVELOPMENT-LOG.md` was not yet present; paused before committing, then moved and logged once placed in `~/Downloads/`.
 - Iteration / what we changed after review: None yet (PR pending human review).
 
+### 15:10 · Mission Control redesign: Constellation (Harshita, feat/constellation)
+- Goal: Redesign `/agents` from scratch to eliminate generic dashboard chrome (no cards, glass boxes, pill badges, or Gantt bars) in favour of a restrained, full-screen astronomical constellation over the site's dusk sky.
+- Tool / model: Antigravity (Gemini Helium, Medium)
+- Prompt (summary or link): Branch `feat/constellation`; edit only `app/agents/page.tsx`, `components/agents/*`, and `lib/mock/agent-run.ts`; use only `var(--starlight)`, `var(--last-light)`, `var(--twilight-lilac)`, plus `var(--horizon-pink)` strictly for the Checker rejection flicker/snap-back/log line; Geist Mono throughout except Geist for the answer paragraph; transparent full-screen layout with top-left title/question/underlined `run ↵`, 7-star irregular SVG constellation with stroke-dashoffset hand-off lines and 4-point twinkle, plain left-edge `TRANSMISSION LOG`, single `1px` bottom `MISSION CLOCK`, and dotted-underline verified answer with hover/focus fact tooltips and collapsible `3 questions ↓`.
+- Result: Built `constellation-canvas.tsx`, `mission-control.tsx`, updated `app/agents/page.tsx` and `lib/mock/agent-run.ts`. Zero hex codes, zero new packages, zero edits to layout/header/footer/globals.
+- Test / verification: `npx eslint app/agents/page.tsx components/agents lib/mock/agent-run.ts && npx tsc --noEmit` (exit 0), hex grep (0 matches), `npm run build` (10/10 static routes), headless Chrome verification at `1440×900` capturing idle, rejection moment, and finished states with 0 console exceptions.
+- Issues and fixes: Self-critique of initial captures caught four polish issues: (1) constellation shifted vertically when the answer appeared → reserved `min-h-[180px]` below it; (2) the left log column lacked a quiet anchor heading → added `TRANSMISSION LOG` in 9px mono; (3) the Checker rejection log line faded too softly at run end → raised minimum opacity for rejections to `0.82`; (4) `"✓ every number verified by the Checker"` blended into the lower dusk gradient → mixed `--twilight-lilac` with 40% `--starlight` for crisper contrast.
+- Iteration / what we changed after review: Replaced the earlier card-based PR #5 design with this open-sky Constellation redesign; PR pending human review.
+
 ## Entry template
 
 ```
