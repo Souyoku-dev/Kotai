@@ -113,6 +113,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: ESLint flagged synchronous `setActiveAgentIndex(0)` inside `useEffect` in `ask-client.tsx`; moved the reset into `submitQuestion` and re-ran lint + build cleanly.
 - Iteration / what we changed after review: None yet (PR pending human review).
 
+### 20:00 · Nav links: Ask, How it works, Credits (Trishanth, fix/nav-links)
+- Goal: Simplify navbar and footer navigation links to `Ask`, `How it works`, and `Credits`, and point `Start exploring ↗` to `/ask` without changing look or layout or deleting unused pages.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Branch `fix/nav-links` from updated `main`; edit only `components/site/header.tsx` and `components/site/footer.tsx`; verify build and screenshot desktop navbar (`1440×900`) and open mobile menu (`390×844`); append AI log, commit `"Nav: Ask, How it works, Credits"`, push, and open a PR without merging.
+- Result: Updated `NAV_LINKS` in `components/site/header.tsx` and `COLUMN_ONE` in `components/site/footer.tsx` to `Ask` (`/ask`), `How it works` (`/how-it-works`), and `Credits` (`/credits`). Removed `Demo`, `Network`, and `Mission Control` from nav/mobile/footer (pages kept untouched). Pointed both desktop and mobile `Start exploring ↗` CTA buttons to `/ask` with `aria-current="page"`. `KŌTAI` wordmark links to `/`.
+- Test / verification: `npm run build` passed (`10/10` static pages). Browser verified `/ask` at `1440×900` (desktop navbar) and `390×844` (open mobile menu): exact links, active `aria-current="page"` state, zero old links, zero JS console errors.
+- Issues and fixes: None.
+- Iteration / what we changed after review: None yet (PR pending human review).
+
 ## Entry template
 
 ```
