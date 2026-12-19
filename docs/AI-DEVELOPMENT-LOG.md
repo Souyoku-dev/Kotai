@@ -113,6 +113,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: ESLint flagged synchronous `setActiveAgentIndex(0)` inside `useEffect` in `ask-client.tsx`; moved the reset into `submitQuestion` and re-ran lint + build cleanly.
 - Iteration / what we changed after review: None yet (PR pending human review).
 
+### 20:00 · Nav links: Ask, How it works, Credits (Trishanth, fix/nav-links)
+- Goal: Simplify navbar and footer navigation links to `Ask`, `How it works`, and `Credits`, and point `Start exploring ↗` to `/ask` without changing look or layout or deleting unused pages.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Branch `fix/nav-links` from updated `main`; edit only `components/site/header.tsx` and `components/site/footer.tsx`; verify build and screenshot desktop navbar (`1440×900`) and open mobile menu (`390×844`); append AI log, commit `"Nav: Ask, How it works, Credits"`, push, and open a PR without merging.
+- Result: Updated `NAV_LINKS` in `components/site/header.tsx` and `COLUMN_ONE` in `components/site/footer.tsx` to `Ask` (`/ask`), `How it works` (`/how-it-works`), and `Credits` (`/credits`). Removed `Demo`, `Network`, and `Mission Control` from nav/mobile/footer (pages kept untouched). Pointed both desktop and mobile `Start exploring ↗` CTA buttons to `/ask` with `aria-current="page"`. `KŌTAI` wordmark links to `/`.
+- Test / verification: `npm run build` passed (`10/10` static pages). Browser verified `/ask` at `1440×900` (desktop navbar) and `390×844` (open mobile menu): exact links, active `aria-current="page"` state, zero old links, zero JS console errors.
+- Issues and fixes: None.
+- Iteration / what we changed after review: None yet (PR pending human review).
+
 ## Entry template
 
 ### 19:58 · How it works + Credits pages (Harshita, feat/info-pages)
@@ -122,6 +131,13 @@ Times are IST (UTC+05:30).
 - Result: Created `components/info/fade-in.tsx`, updated `app/how-it-works/page.tsx` and `app/credits/page.tsx`.
 - Test / verification: `npx eslint app/how-it-works/page.tsx app/credits/page.tsx components/info/fade-in.tsx` passed (0 errors), raw hex grep returned 0 matches, `npm run build` passed (10/10 static routes, TypeScript passed).
 - Issues and fixes: None.
+### 19:46 · Video hero replaces spine (Harshita, feat/video-hero)
+- Goal: Remove the 3D spine from the home page and replace it with the full-height (100dvh) looping video hero specified in `docs/hero-spec.md`.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Remove `SpineSection` and delete unused `spine-section.tsx` and `spine-scene.tsx`; build `components/site/video-hero.tsx` with the exact seam fader (max 0.38 opacity), video playback lifecycle, Motion entrance animations, reduced-motion handling, KŌTAI copy, CSS variables only, fallback Earth video with TODO, keeping existing header and footer untouched.
+- Result: Created `components/site/video-hero.tsx`, updated `app/page.tsx` to render `<VideoHero />`, and deleted `components/site/spine-section.tsx` and `components/site/spine-scene.tsx`.
+- Test / verification: `npx eslint app/page.tsx components/site/video-hero.tsx` passed (0 errors). Cleared stale `.next/types` from the prior branch; `npm run build` passed (9/9 static routes, TypeScript passed). Seam fader formula caps opacity strictly at `0.38` (`SEAM_MAX_OPACITY = 0.38`).
+- Issues and fixes: Initial `tsc --noEmit` reported stale `.next/types/validator.ts` referencing `app/agents/page.js` from `feat/constellation`; resolved by removing `.next/types` and rebuilding. `public/hero.mp4` is not present yet, so the component uses `https://media.kolpusites.com/earth/earth_compressed.mp4` with a `TODO` comment.
 - Iteration / what we changed after review: None yet.
 
 ```
