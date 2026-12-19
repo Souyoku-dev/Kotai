@@ -23,8 +23,9 @@ const notoSansJP = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  title: "Lab",
-  description: "ATLAS Hackathon 2026 playground",
+  title: "KŌTAI · From your city to the cosmos",
+  description:
+    "An AI team that turns NASA, ISRO and climate data into clear, verified insight, starting from your city.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
