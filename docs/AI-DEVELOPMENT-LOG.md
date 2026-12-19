@@ -95,6 +95,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: None during build or render.
 - Iteration / what we changed after review: Pending user review of screen recording (uncommitted).
 
+### 15:22 · Creeper vines and blooming alien flowers on spine (Trishanth, feat/nebula-plants)
+- Goal: Replace the previous tendrils/pods/ferns with 3 tapered creeper vines spiraling around the spine (raycast-cleared outside bone), alien translucent heart leaves, 18 small buds, and 5 large multi-layer blooming alien flowers with spores.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Branch `feat/nebula-plants` (merged `main`); replace contents of `components/site/nebula-plants.tsx` and pass `ink` in `components/site/spine-scene.tsx`; no new packages; CSS vars only; monotonic top-to-bottom vine growth via `drawRange`; staggered ~1.6s flower bloom animation with breathing; instanced leaves and buds; static under `prefers-reduced-motion`; build, screenshot 4 moments at `1440×900`, log, commit, push, and open a PR.
+- Result: Built 3 raycast-cleared spiraling vines with glowing longitudinal vein shader (`onBeforeCompile`), curling side tendrils, instanced curved heart leaves (soft spring pop-in), 18 swelling buds, 5 large 3-layer iridescent blooms (`--twilight-lilac` → `--horizon-pink` with `--last-light` glowing core and 10 filaments), and additive glowing spores rising from open blooms. Total geometry well under 120k triangles.
+- Test / verification: `npm run build` passed (`9/9` static pages). Captured 4 `1440×900` screenshots (`0` console errors, no Next.js dev issue badge): top neck wrapping, mid-scroll vine growth & opening bud, full bloom close-up, and lower spine wrapped around the sacrum.
+- Issues and fixes: None during build or render.
+- Iteration / what we changed after review: None yet (PR pending human review).
+
 ## Entry template
 
 ```

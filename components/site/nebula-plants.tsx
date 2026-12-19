@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
 
 export interface NebulaPalette {
   duskBlue: string;
@@ -11,6 +10,7 @@ export interface NebulaPalette {
   twilightLilac: string;
   horizonPink: string;
   lastLight: string;
+  ink: string;
   starlight: string;
 }
 
@@ -23,100 +23,11 @@ interface NebulaPlantsProps {
   readyKey: number;
 }
 
-interface ClusterConfig {
-  id: string;
-  yCenter: number;
-  yHalfSpan: number;
-  triggerP: number;
-  tendrilCount: number;
-  tendrilLenMin: number;
-  tendrilLenMax: number;
-  frondCount: number;
-  bladesPerFrond: number;
-  sporeCount: number;
-  podScale: number;
-  initialGrown: boolean;
-}
-
-const CLUSTERS: ClusterConfig[] = [
-  // 0: My City — small delicate sprouts (already grown on load)
-  {
-    id: "city",
-    yCenter: 1.92,
-    yHalfSpan: 0.36,
-    triggerP: 0.0,
-    tendrilCount: 8,
-    tendrilLenMin: 0.16,
-    tendrilLenMax: 0.28,
-    frondCount: 3,
-    bladesPerFrond: 6,
-    sporeCount: 36,
-    podScale: 0.68,
-    initialGrown: true,
-  },
-  // 1: India — sprouting curls & first fronds
-  {
-    id: "india",
-    yCenter: 0.96,
-    yHalfSpan: 0.38,
-    triggerP: 0.18,
-    tendrilCount: 10,
-    tendrilLenMin: 0.22,
-    tendrilLenMax: 0.38,
-    frondCount: 5,
-    bladesPerFrond: 8,
-    sporeCount: 55,
-    podScale: 0.84,
-    initialGrown: false,
-  },
-  // 2: Earth — fuller lush ferns mid-spine
-  {
-    id: "earth",
-    yCenter: 0.0,
-    yHalfSpan: 0.42,
-    triggerP: 0.42,
-    tendrilCount: 11,
-    tendrilLenMin: 0.26,
-    tendrilLenMax: 0.46,
-    frondCount: 9,
-    bladesPerFrond: 10,
-    sporeCount: 75,
-    podScale: 0.95,
-    initialGrown: false,
-  },
-  // 3: Orbit — graceful sweeping tendrils & bright pods
-  {
-    id: "orbit",
-    yCenter: -0.96,
-    yHalfSpan: 0.4,
-    triggerP: 0.64,
-    tendrilCount: 12,
-    tendrilLenMin: 0.3,
-    tendrilLenMax: 0.54,
-    frondCount: 7,
-    bladesPerFrond: 9,
-    sporeCount: 90,
-    podScale: 1.08,
-    initialGrown: false,
-  },
-  // 4: Deep Space — tall ethereal blooms & richest spore cloud
-  {
-    id: "deep-space",
-    yCenter: -1.9,
-    yHalfSpan: 0.42,
-    triggerP: 0.82,
-    tendrilCount: 14,
-    tendrilLenMin: 0.38,
-    tendrilLenMax: 0.68,
-    frondCount: 8,
-    bladesPerFrond: 10,
-    sporeCount: 120,
-    podScale: 1.25,
-    initialGrown: false,
-  },
-];
-
 const SEED = 20261219;
+const VINE_COUNT = 3;
+const VINE_TUBULAR_SEGS = 150;
+const VINE_RADIAL_SEGS = 7;
+const FLOWER_TS = [0.1, 0.3, 0.5, 0.7, 0.88]; // My City, India, Earth, Orbit, Deep Space
 
 function createRng(seed: number) {
   let a = seed >>> 0;
@@ -129,58 +40,167 @@ function createRng(seed: number) {
   };
 }
 
-function createTeardropGeometry(): THREE.LatheGeometry {
-  const pts: THREE.Vector2[] = [];
-  const steps = 8;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps; // 0 = base, 1 = tip
-    // Teardrop profile: slender neck at base, plump bulb, soft rounded tip
-    const r = Math.sin(t * Math.PI) * (0.45 + 0.55 * (1 - t * 0.45)) * 0.036;
-    const y = (t - 0.15) * 0.095;
-    pts.push(new THREE.Vector2(Math.max(0.0005, r), y));
+// Tapered TubeGeometry: thicker at neck (t=0), thinner lower down (t=1)
+function createTaperedTubeGeometry(
+  curve: THREE.CatmullRomCurve3,
+  tubularSegments: number,
+  radiusStart: number,
+  radiusEnd: number,
+  radialSegments: number
+): THREE.BufferGeometry {
+  const frames = curve.computeFrenetFrames(tubularSegments, false);
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const P = new THREE.Vector3();
+  const N = new THREE.Vector3();
+  const vertex = new THREE.Vector3();
+
+  for (let i = 0; i <= tubularSegments; i++) {
+    const t = i / tubularSegments;
+    curve.getPointAt(t, P);
+    const radius = radiusStart + (radiusEnd - radiusStart) * Math.pow(t, 0.75);
+    const nVec = frames.normals[i];
+    const bVec = frames.binormals[i];
+
+    for (let j = 0; j <= radialSegments; j++) {
+      const v = (j / radialSegments) * Math.PI * 2;
+      const sin = Math.sin(v);
+      const cos = -Math.cos(v);
+
+      N.x = cos * nVec.x + sin * bVec.x;
+      N.y = cos * nVec.y + sin * bVec.y;
+      N.z = cos * nVec.z + sin * bVec.z;
+      N.normalize();
+
+      vertex.x = P.x + radius * N.x;
+      vertex.y = P.y + radius * N.y;
+      vertex.z = P.z + radius * N.z;
+
+      positions.push(vertex.x, vertex.y, vertex.z);
+      normals.push(N.x, N.y, N.z);
+      uvs.push(t, j / radialSegments);
+    }
   }
-  return new THREE.LatheGeometry(pts, 10);
+
+  for (let j = 1; j <= tubularSegments; j++) {
+    for (let i = 1; i <= radialSegments; i++) {
+      const a = (radialSegments + 1) * (j - 1) + (i - 1);
+      const b = (radialSegments + 1) * j + (i - 1);
+      const c = (radialSegments + 1) * j + i;
+      const d = (radialSegments + 1) * (j - 1) + i;
+      indices.push(a, b, d);
+      indices.push(b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setIndex(indices);
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  return geo;
 }
 
-function createBladeGeometry(): THREE.BufferGeometry {
-  const geo = new THREE.PlaneGeometry(0.028, 0.13, 1, 3);
+// Curved alien heart/teardrop leaf geometry
+function createHeartLeafGeometry(): THREE.BufferGeometry {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(0.032, 0.015, 0.046, 0.058, 0.016, 0.095);
+  shape.quadraticCurveTo(0, 0.115, 0, 0.125);
+  shape.quadraticCurveTo(0, 0.115, -0.016, 0.095);
+  shape.bezierCurveTo(-0.046, 0.058, -0.032, 0.015, 0, 0);
+
+  const geo = new THREE.ShapeGeometry(shape, 7);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
-    const t = (y + 0.065) / 0.13; // 0 at base, 1 at tip
-    // Taper to a graceful leaf point & slight arch
-    const widthScale = Math.sin(Math.pow(t, 0.65) * Math.PI);
-    pos.setX(i, x * (0.2 + widthScale * 0.95));
-    pos.setY(i, t * 0.13);
-    pos.setZ(i, Math.sin(t * Math.PI) * 0.022);
+    const t = Math.min(1, Math.max(0, y / 0.125));
+    // Gentle outward cup + longitudinal droop
+    const z = Math.sin(t * Math.PI) * 0.018 - Math.abs(x) * 0.22;
+    pos.setZ(i, z);
   }
   geo.computeVertexNormals();
   return geo;
 }
 
-function colorizeTubeGradient(
-  geo: THREE.TubeGeometry,
-  rootColor: THREE.Color,
-  tipColor: THREE.Color
-) {
+// Curved translucent petal geometry (vertex-coloured lilac base -> horizon-pink edge)
+function createPetalGeometry(
+  baseColor: THREE.Color,
+  edgeColor: THREE.Color
+): THREE.BufferGeometry {
+  const geo = new THREE.PlaneGeometry(0.085, 0.21, 3, 6);
   const pos = geo.attributes.position as THREE.BufferAttribute;
-  const uv = geo.attributes.uv as THREE.BufferAttribute;
   const colors = new Float32Array(pos.count * 3);
   const tmp = new THREE.Color();
 
   for (let i = 0; i < pos.count; i++) {
-    const t = uv ? Math.min(1, Math.max(0, uv.getX(i))) : 0.5;
-    tmp.copy(rootColor).lerp(tipColor, Math.pow(t, 0.85));
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const t = (y + 0.105) / 0.21; // 0 = base, 1 = tip
+    const widthProfile = Math.sin(Math.pow(t, 0.7) * Math.PI);
+    const nx = x * (0.28 + widthProfile * 1.15);
+    const ny = t * 0.21;
+    // Gentle spoon cup + delicate backward curl at tip
+    const cup = (1 - Math.pow(nx / 0.06, 2)) * 0.018 * Math.sin(t * Math.PI);
+    const curl = -Math.pow(t, 2.2) * 0.055;
+    pos.setXYZ(i, nx, ny, cup + curl);
+
+    tmp.copy(baseColor).lerp(edgeColor, Math.pow(t, 0.75));
     colors[i * 3] = tmp.r;
     colors[i * 3 + 1] = tmp.g;
     colors[i * 3 + 2] = tmp.b;
   }
 
   geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  return geo;
 }
 
-function applyFresnelRim(material: THREE.MeshPhysicalMaterial, rimColor: THREE.Color) {
+function createBudGeometry(): THREE.LatheGeometry {
+  const pts: THREE.Vector2[] = [];
+  for (let i = 0; i <= 7; i++) {
+    const t = i / 7;
+    const r = Math.sin(t * Math.PI) * (0.42 + 0.58 * (1 - t * 0.4)) * 0.032;
+    pts.push(new THREE.Vector2(Math.max(0.0005, r), t * 0.095));
+  }
+  return new THREE.LatheGeometry(pts, 8);
+}
+
+// Glowing longitudinal veins + Fresnel rim for creeper vine bark
+function applyVineVeinsShader(
+  material: THREE.MeshPhysicalMaterial,
+  veinColor: THREE.Color
+) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uVeinColor = { value: veinColor };
+    shader.vertexShader =
+      `varying vec2 vVineUv;\n` +
+      shader.vertexShader.replace(
+        "#include <uv_vertex>",
+        "#include <uv_vertex>\nvVineUv = uv;"
+      );
+    shader.fragmentShader =
+      `uniform vec3 uVeinColor;\nvarying vec2 vVineUv;\n` +
+      shader.fragmentShader.replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+        float veinWave = abs(sin((vVineUv.y * 6.28318 * 3.0) + sin(vVineUv.x * 38.0) * 0.55));
+        float veinStripe = smoothstep(0.92, 0.995, 1.0 - veinWave);
+        float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.5);
+        totalEmissiveRadiance += uVeinColor * (veinStripe * 0.95 + fresnel * 0.35);`
+      );
+  };
+}
+
+function applyFresnelRim(
+  material: THREE.MeshPhysicalMaterial,
+  rimColor: THREE.Color,
+  strength = 0.7
+) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uRimColor = { value: rimColor };
     shader.fragmentShader =
@@ -188,8 +208,8 @@ function applyFresnelRim(material: THREE.MeshPhysicalMaterial, rimColor: THREE.C
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <emissivemap_fragment>",
       `#include <emissivemap_fragment>
-      float fresnelTerm = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.6);
-      totalEmissiveRadiance += uRimColor * fresnelTerm * 0.65;`
+      float fresnelTerm = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.3);
+      totalEmissiveRadiance += uRimColor * fresnelTerm * ${strength.toFixed(2)};`
     );
   };
 }
@@ -198,35 +218,34 @@ const SPORE_VERTEX_SHADER = /* glsl */ `
   uniform float uTime;
   uniform float uPixelRatio;
   uniform float uReducedMotion;
-  uniform float uClusterGrowth[5];
+  uniform float uFlowerOpen[5];
 
   attribute vec3 aColor;
   attribute float aSize;
   attribute float aPhase;
   attribute float aSpeed;
-  attribute float aCluster;
+  attribute float aFlower;
 
   varying vec3 vColor;
   varying float vAlpha;
 
   void main() {
-    int cIdx = int(clamp(floor(aCluster + 0.5), 0.0, 4.0));
-    float growth = uClusterGrowth[cIdx];
+    int fIdx = int(clamp(floor(aFlower + 0.5), 0.0, 4.0));
+    float openVal = uFlowerOpen[fIdx];
 
     float life = uReducedMotion > 0.5 ? 0.35 : fract(uTime * aSpeed + aPhase);
     vec3 pos = position;
 
-    // Gentle upward bioluminescent drift & side sway
     if (uReducedMotion < 0.5) {
-      pos.y += life * 0.55;
-      pos.x += sin(life * 6.28318 + aPhase * 5.0) * 0.06;
-      pos.z += cos(life * 5.2 + aPhase * 4.0) * 0.06;
+      pos.y += life * 0.65;
+      pos.x += sin(life * 6.28318 + aPhase * 5.0) * 0.07;
+      pos.z += cos(life * 5.2 + aPhase * 4.0) * 0.07;
     }
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    float fadeIn = smoothstep(0.0, 0.16, life);
+    float fadeIn = smoothstep(0.0, 0.14, life);
     float fadeOut = 1.0 - smoothstep(0.45, 1.0, life);
     float pulse = uReducedMotion > 0.5 ? 1.0 : (0.7 + 0.3 * sin(uTime * 2.2 + aPhase * 12.0));
 
@@ -234,7 +253,7 @@ const SPORE_VERTEX_SHADER = /* glsl */ `
     gl_PointSize = clamp(aSize * uPixelRatio * distScale * (0.75 + 0.25 * pulse), 1.0, 26.0);
 
     vColor = aColor;
-    vAlpha = fadeIn * fadeOut * pulse * growth * 0.9;
+    vAlpha = fadeIn * fadeOut * pulse * openVal * 0.92;
   }
 `;
 
@@ -257,22 +276,49 @@ const SPORE_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
-interface TendrilRecord {
-  group: THREE.Group;
-  clusterIndex: number;
-  baseQuat: THREE.Quaternion;
-  phase: number;
-  swayAmp: number;
-  tipPod?: THREE.Mesh;
-  basePodScale: number;
+interface VineRecord {
+  mesh: THREE.Mesh;
+  totalIndices: number;
 }
 
-interface BladeRecord {
-  clusterIndex: number;
+interface SideTendrilRecord {
+  group: THREE.Group;
+  tAlong: number;
+  baseQuat: THREE.Quaternion;
+  phase: number;
+  growth: number;
+}
+
+interface LeafRecord {
+  tAlong: number;
   baseMatrix: THREE.Matrix4;
   phase: number;
-  swayOffset: THREE.Vector3;
+  growth: number;
+  vel: number;
   color: THREE.Color;
+}
+
+interface BudRecord {
+  tAlong: number;
+  baseMatrix: THREE.Matrix4;
+  phase: number;
+  growth: number;
+}
+
+interface FlowerRecord {
+  group: THREE.Group;
+  tAlong: number;
+  openProgress: number;
+  baseScale: number;
+  phase: number;
+  petalLayers: {
+    pivot: THREE.Group;
+    closedAngle: number;
+    openAngle: number;
+    delay: number;
+  }[][];
+  coreMesh: THREE.Mesh;
+  initialOpen: boolean;
 }
 
 export function NebulaPlants({
@@ -283,14 +329,15 @@ export function NebulaPlants({
   scrollVelocityRef,
   readyKey,
 }: NebulaPlantsProps) {
-  const clusterGrowthRef = useRef<number[]>(
-    CLUSTERS.map((c) => (reducedMotion || c.initialGrown ? 1 : 0))
-  );
-  const tendrilRecordsRef = useRef<TendrilRecord[]>([]);
-  const bladeRecordsRef = useRef<BladeRecord[]>([]);
-  const frondMeshRef = useRef<THREE.InstancedMesh | null>(null);
+  const vineGrowthRef = useRef(reducedMotion ? 1 : 0.22);
+  const vineRecordsRef = useRef<VineRecord[]>([]);
+  const tendrilRecordsRef = useRef<SideTendrilRecord[]>([]);
+  const leafRecordsRef = useRef<LeafRecord[]>([]);
+  const budRecordsRef = useRef<BudRecord[]>([]);
+  const flowerRecordsRef = useRef<FlowerRecord[]>([]);
+  const leafMeshRef = useRef<THREE.InstancedMesh | null>(null);
+  const budMeshRef = useRef<THREE.InstancedMesh | null>(null);
   const sporeMatRef = useRef<THREE.ShaderMaterial | null>(null);
-  const rootGroupRef = useRef<THREE.Group | null>(null);
 
   const tmpQuat = useMemo(() => new THREE.Quaternion(), []);
   const tmpEuler = useMemo(() => new THREE.Euler(), []);
@@ -299,7 +346,8 @@ export function NebulaPlants({
   const tmpPos = useMemo(() => new THREE.Vector3(), []);
   const tmpDecompQuat = useMemo(() => new THREE.Quaternion(), []);
 
-  const materialsAndGeos = useMemo(() => {
+  const assets = useMemo(() => {
+    const ink = new THREE.Color(palette.ink);
     const duskBlue = new THREE.Color(palette.duskBlue);
     const violetDusk = new THREE.Color(palette.violetDusk);
     const twilightLilac = new THREE.Color(palette.twilightLilac);
@@ -307,55 +355,76 @@ export function NebulaPlants({
     const lastLight = new THREE.Color(palette.lastLight);
     const starlight = new THREE.Color(palette.starlight);
 
-    const stemMat = new THREE.MeshPhysicalMaterial({
-      vertexColors: true,
-      transmission: 0.35,
-      thickness: 0.14,
-      roughness: 0.28,
+    const barkColor = ink.clone().lerp(violetDusk, 0.42);
+    const vineMat = new THREE.MeshPhysicalMaterial({
+      color: barkColor,
+      roughness: 0.42,
+      metalness: 0.08,
+      clearcoat: 0.75,
+      clearcoatRoughness: 0.22,
+    });
+    applyVineVeinsShader(vineMat, twilightLilac);
+
+    const tendrilMat = new THREE.MeshPhysicalMaterial({
+      color: violetDusk,
+      roughness: 0.3,
       metalness: 0.05,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.18,
+      clearcoat: 0.8,
       emissive: twilightLilac,
-      emissiveIntensity: 0.3,
+      emissiveIntensity: 0.28,
     });
-    applyFresnelRim(stemMat, twilightLilac);
+    applyFresnelRim(tendrilMat, twilightLilac, 0.6);
 
-    const pinkPodMat = new THREE.MeshPhysicalMaterial({
-      color: horizonPink,
-      emissive: horizonPink,
-      emissiveIntensity: 0.78,
-      transmission: 0.45,
-      thickness: 0.26,
-      roughness: 0.18,
-      clearcoat: 1,
-      clearcoatRoughness: 0.12,
-    });
-    applyFresnelRim(pinkPodMat, starlight);
-
-    const warmPodMat = new THREE.MeshPhysicalMaterial({
-      color: lastLight,
-      emissive: lastLight,
-      emissiveIntensity: 0.72,
-      transmission: 0.45,
-      thickness: 0.26,
-      roughness: 0.18,
-      clearcoat: 1,
-      clearcoatRoughness: 0.12,
-    });
-    applyFresnelRim(warmPodMat, horizonPink);
-
-    const bladeMat = new THREE.MeshPhysicalMaterial({
+    const leafMat = new THREE.MeshPhysicalMaterial({
       color: starlight,
       transparent: true,
-      opacity: 0.8,
-      roughness: 0.3,
-      metalness: 0.04,
+      opacity: 0.78,
+      roughness: 0.28,
       clearcoat: 0.7,
       side: THREE.DoubleSide,
       emissive: violetDusk,
-      emissiveIntensity: 0.24,
+      emissiveIntensity: 0.2,
     });
-    applyFresnelRim(bladeMat, twilightLilac);
+    applyFresnelRim(leafMat, twilightLilac, 0.65);
+
+    const petalMat = new THREE.MeshPhysicalMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.86,
+      roughness: 0.22,
+      clearcoat: 0.9,
+      iridescence: 0.9,
+      iridescenceIOR: 1.5,
+      side: THREE.DoubleSide,
+      emissive: horizonPink,
+      emissiveIntensity: 0.16,
+    });
+    applyFresnelRim(petalMat, starlight, 0.65);
+
+    const coreMat = new THREE.MeshPhysicalMaterial({
+      color: lastLight,
+      emissive: lastLight,
+      emissiveIntensity: 1.15,
+      roughness: 0.15,
+      clearcoat: 1,
+    });
+
+    const filamentMat = new THREE.MeshBasicMaterial({
+      color: twilightLilac,
+    });
+
+    const filamentTipMat = new THREE.MeshBasicMaterial({
+      color: lastLight,
+    });
+
+    const budMat = new THREE.MeshPhysicalMaterial({
+      color: horizonPink,
+      emissive: twilightLilac,
+      emissiveIntensity: 0.38,
+      roughness: 0.22,
+      clearcoat: 0.9,
+    });
+    applyFresnelRim(budMat, starlight, 0.55);
 
     const sporeMat = new THREE.ShaderMaterial({
       vertexShader: SPORE_VERTEX_SHADER,
@@ -367,50 +436,70 @@ export function NebulaPlants({
         uTime: { value: 0 },
         uPixelRatio: { value: 1 },
         uReducedMotion: { value: reducedMotion ? 1 : 0 },
-        uClusterGrowth: { value: CLUSTERS.map((c) => (reducedMotion || c.initialGrown ? 1 : 0)) },
+        uFlowerOpen: { value: [1, 0, 0, 0, 0] },
       },
     });
 
-    const podGeo = createTeardropGeometry();
-    const bladeGeo = createBladeGeometry();
+    const leafGeo = createHeartLeafGeometry();
+    const petalGeo = createPetalGeometry(twilightLilac, horizonPink);
+    const budGeo = createBudGeometry();
+    const coreGeo = new THREE.SphereGeometry(0.052, 12, 10);
+    const filamentGeo = new THREE.CylinderGeometry(0.0028, 0.004, 0.13, 5);
+    filamentGeo.translate(0, 0.065, 0);
+    const filamentTipGeo = new THREE.SphereGeometry(0.009, 6, 6);
 
     return {
-      duskBlue,
       violetDusk,
       twilightLilac,
       horizonPink,
       lastLight,
-      stemMat,
-      pinkPodMat,
-      warmPodMat,
-      bladeMat,
+      duskBlue,
+      vineMat,
+      tendrilMat,
+      leafMat,
+      petalMat,
+      coreMat,
+      filamentMat,
+      filamentTipMat,
+      budMat,
       sporeMat,
-      podGeo,
-      bladeGeo,
+      leafGeo,
+      petalGeo,
+      budGeo,
+      coreGeo,
+      filamentGeo,
+      filamentTipGeo,
     };
   }, [palette, reducedMotion]);
 
   useEffect(() => {
-    sporeMatRef.current = materialsAndGeos.sporeMat;
+    sporeMatRef.current = assets.sporeMat;
     return () => {
-      materialsAndGeos.stemMat.dispose();
-      materialsAndGeos.pinkPodMat.dispose();
-      materialsAndGeos.warmPodMat.dispose();
-      materialsAndGeos.bladeMat.dispose();
-      materialsAndGeos.sporeMat.dispose();
-      materialsAndGeos.podGeo.dispose();
-      materialsAndGeos.bladeGeo.dispose();
+      assets.vineMat.dispose();
+      assets.tendrilMat.dispose();
+      assets.leafMat.dispose();
+      assets.petalMat.dispose();
+      assets.coreMat.dispose();
+      assets.filamentMat.dispose();
+      assets.filamentTipMat.dispose();
+      assets.budMat.dispose();
+      assets.sporeMat.dispose();
+      assets.leafGeo.dispose();
+      assets.petalGeo.dispose();
+      assets.budGeo.dispose();
+      assets.coreGeo.dispose();
+      assets.filamentGeo.dispose();
+      assets.filamentTipGeo.dispose();
     };
-  }, [materialsAndGeos]);
+  }, [assets]);
 
-  // Reset growth flags when reducedMotion toggles
   useEffect(() => {
     if (reducedMotion) {
-      clusterGrowthRef.current = CLUSTERS.map(() => 1);
+      vineGrowthRef.current = 1;
     }
   }, [reducedMotion]);
 
-  // Sample surface points on the spine and build the 5 flora clusters parented to spinGroupRef
+  // Build wrapped creeper vines, side tendrils, alien leaves, buds, 5 blooming flowers, and spores
   useEffect(() => {
     const spinGroup = spinGroupRef.current;
     if (!spinGroup) return;
@@ -418,300 +507,405 @@ export function NebulaPlants({
     spinGroup.updateMatrixWorld(true);
     const invSpin = new THREE.Matrix4().copy(spinGroup.matrixWorld).invert();
 
-    const meshEntries: {
-      sampler: MeshSurfaceSampler;
-      toSpin: THREE.Matrix4;
-      yCenter: number;
-    }[] = [];
+    const vertMeshes: THREE.Mesh[] = [];
+    const vertSamples: { x: number; y: number; z: number; radius: number }[] = [];
 
     spinGroup.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
         if (!mesh.geometry?.attributes?.position) return;
+        vertMeshes.push(mesh);
 
-        const sampler = new MeshSurfaceSampler(mesh).build();
-        const toSpin = new THREE.Matrix4().multiplyMatrices(invSpin, mesh.matrixWorld);
         const box = new THREE.Box3().setFromObject(mesh);
-        const c = new THREE.Vector3();
-        box.getCenter(c).applyMatrix4(invSpin);
-        meshEntries.push({ sampler, toSpin, yCenter: c.y });
+        const center = new THREE.Vector3();
+        const size = new THREE.Vector3();
+        box.getCenter(center).applyMatrix4(invSpin);
+        box.getSize(size);
+        const r = Math.max(0.18, Math.max(size.x, size.z) * 0.42);
+        vertSamples.push({ x: center.x, y: center.y, z: center.z, radius: r });
       }
     });
 
-    if (meshEntries.length === 0) return;
+    if (vertSamples.length < 3) return;
+
+    // Sort top -> bottom (descending y)
+    vertSamples.sort((a, b) => b.y - a.y);
 
     const floraRoot = new THREE.Group();
-    floraRoot.name = "nebula-flora-root";
+    floraRoot.name = "nebula-vines-root";
     const disposedGeos: THREE.BufferGeometry[] = [];
-    const tendrilRecords: TendrilRecord[] = [];
-    const bladeRecords: BladeRecord[] = [];
+    const vineRecords: VineRecord[] = [];
+    const tendrilRecords: SideTendrilRecord[] = [];
+    const leafRecords: LeafRecord[] = [];
+    const budRecords: BudRecord[] = [];
+    const flowerRecords: FlowerRecord[] = [];
 
     const sporePositions: number[] = [];
     const sporeColors: number[] = [];
     const sporeSizes: number[] = [];
     const sporePhases: number[] = [];
     const sporeSpeeds: number[] = [];
-    const sporeClusters: number[] = [];
+    const sporeFlowers: number[] = [];
 
+    const raycaster = new THREE.Raycaster();
     const rng = createRng(SEED);
-    const tempPos = new THREE.Vector3();
-    const tempNorm = new THREE.Vector3();
     const upAxis = new THREE.Vector3(0, 1, 0);
+    const tmpWorldOrigin = new THREE.Vector3();
+    const tmpWorldDir = new THREE.Vector3();
+    const tmpHitLocal = new THREE.Vector3();
 
-    function sampleInBand(yCenter: number, yHalfSpan: number): boolean {
-      const candidates = meshEntries.filter(
-        (m) => Math.abs(m.yCenter - yCenter) <= yHalfSpan + 0.35
-      );
-      const pool = candidates.length > 0 ? candidates : meshEntries;
+    const vineCurves: THREE.CatmullRomCurve3[] = [];
+    const numPoints = Math.max(24, vertSamples.length * 2);
 
-      for (let attempt = 0; attempt < 24; attempt++) {
-        const entry = pool[Math.floor(rng() * pool.length)];
-        entry.sampler.sample(tempPos, tempNorm);
-        tempPos.applyMatrix4(entry.toSpin);
-        tempNorm.transformDirection(entry.toSpin).normalize();
-        if (Math.abs(tempPos.y - yCenter) <= yHalfSpan) {
-          return true;
+    // 1. Build 3 spiraling creeper vines around the spine centreline
+    for (let v = 0; v < VINE_COUNT; v++) {
+      const phase = (v / VINE_COUNT) * Math.PI * 2;
+      const pts: THREE.Vector3[] = [];
+
+      for (let i = 0; i <= numPoints; i++) {
+        const t = i / numPoints;
+        const fIdx = t * (vertSamples.length - 1);
+        const i0 = Math.floor(fIdx);
+        const i1 = Math.min(vertSamples.length - 1, i0 + 1);
+        const frac = fIdx - i0;
+
+        const cx = vertSamples[i0].x + (vertSamples[i1].x - vertSamples[i0].x) * frac;
+        const cy = vertSamples[i0].y + (vertSamples[i1].y - vertSamples[i0].y) * frac;
+        const cz = vertSamples[i0].z + (vertSamples[i1].z - vertSamples[i0].z) * frac;
+        const baseR =
+          vertSamples[i0].radius +
+          (vertSamples[i1].radius - vertSamples[i0].radius) * frac;
+
+        // ~1 turn per 3.5 vertebrae
+        const turns = vertSamples.length / 3.5;
+        const angle = phase + t * turns * Math.PI * 2;
+        const gapDip = Math.sin(t * vertSamples.length * Math.PI * 2) * 0.025;
+        let r = baseR + 0.045 + gapDip;
+
+        const px = cx + Math.cos(angle) * r;
+        const pz = cz + Math.sin(angle) * r;
+
+        // Raycast from outside inward toward centreline to guarantee vine never clips into bone
+        tmpWorldOrigin.set(cx + Math.cos(angle) * (baseR + 0.8), cy, cz + Math.sin(angle) * (baseR + 0.8));
+        tmpWorldDir.set(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+        tmpWorldOrigin.applyMatrix4(spinGroup.matrixWorld);
+        tmpWorldDir.transformDirection(spinGroup.matrixWorld).normalize();
+        raycaster.set(tmpWorldOrigin, tmpWorldDir);
+        raycaster.far = baseR + 0.85;
+
+        const hits = raycaster.intersectObjects(vertMeshes, false);
+        if (hits.length > 0) {
+          tmpHitLocal.copy(hits[0].point).applyMatrix4(invSpin);
+          const hitR = Math.hypot(tmpHitLocal.x - cx, tmpHitLocal.z - cz);
+          r = Math.max(r, hitR + 0.026);
         }
+
+        pts.push(new THREE.Vector3(cx + Math.cos(angle) * r, cy, cz + Math.sin(angle) * r));
       }
-      return true;
+
+      const curve = new THREE.CatmullRomCurve3(pts);
+      vineCurves.push(curve);
+
+      const tubeGeo = createTaperedTubeGeometry(
+        curve,
+        VINE_TUBULAR_SEGS,
+        0.022,
+        0.011,
+        VINE_RADIAL_SEGS
+      );
+      const totalIndices = tubeGeo.index ? tubeGeo.index.count : tubeGeo.attributes.position.count;
+      tubeGeo.setDrawRange(0, reducedMotion ? totalIndices : Math.floor(totalIndices * 0.22));
+      disposedGeos.push(tubeGeo);
+
+      const vineMesh = new THREE.Mesh(tubeGeo, assets.vineMat);
+      vineMesh.frustumCulled = false;
+      floraRoot.add(vineMesh);
+      vineRecords.push({ mesh: vineMesh, totalIndices });
     }
 
-    CLUSTERS.forEach((cluster, cIdx) => {
-      // 1. Tendrils + tip bulb pods
-      for (let i = 0; i < cluster.tendrilCount; i++) {
-        sampleInBand(cluster.yCenter, cluster.yHalfSpan);
-
-        const len =
-          cluster.tendrilLenMin +
-          rng() * (cluster.tendrilLenMax - cluster.tendrilLenMin);
-        const radius = 0.007 + rng() * 0.008;
-
-        // Build curling CatmullRom curve with spiral tip in local +Y space
-        const curvePts: THREE.Vector3[] = [];
-        const bendAngle = rng() * Math.PI * 2;
-        const bendAmp = 0.08 + rng() * 0.14;
-        const spiralRadius = 0.045 + rng() * 0.055;
-        const segs = 9;
-
-        for (let s = 0; s <= segs; s++) {
-          const t = s / segs;
-          let x = Math.cos(bendAngle) * Math.sin(t * Math.PI * 0.85) * bendAmp * len * 2.2;
-          let z = Math.sin(bendAngle) * Math.sin(t * Math.PI * 0.85) * bendAmp * len * 2.2;
-          let y = t * len;
-
-          if (t > 0.6) {
-            const st = (t - 0.6) / 0.4;
-            const spiralAngle = bendAngle + st * Math.PI * 1.9;
-            x += Math.cos(spiralAngle) * spiralRadius * st;
-            z += Math.sin(spiralAngle) * spiralRadius * st;
-            y += Math.sin(st * Math.PI) * 0.03;
-          }
-          curvePts.push(new THREE.Vector3(x, y, z));
-        }
-
-        const curve = new THREE.CatmullRomCurve3(curvePts);
-        const tubeGeo = new THREE.TubeGeometry(curve, 18, radius, 6, false);
-        colorizeTubeGradient(
-          tubeGeo,
-          materialsAndGeos.violetDusk,
-          materialsAndGeos.twilightLilac
-        );
-        disposedGeos.push(tubeGeo);
-
-        const tendrilGroup = new THREE.Group();
-        tendrilGroup.position.copy(tempPos);
-
-        const baseQuat = new THREE.Quaternion().setFromUnitVectors(
-          upAxis,
-          tempNorm
-        );
-        tendrilGroup.quaternion.copy(baseQuat);
-
-        const stemMesh = new THREE.Mesh(tubeGeo, materialsAndGeos.stemMat);
-        tendrilGroup.add(stemMesh);
-
-        // Glowing translucent teardrop bulb pod at stem tip
-        const tipPt = curvePts[curvePts.length - 1];
-        const useWarm = rng() > 0.52;
-        const podMesh = new THREE.Mesh(
-          materialsAndGeos.podGeo,
-          useWarm ? materialsAndGeos.warmPodMat : materialsAndGeos.pinkPodMat
-        );
-        podMesh.position.copy(tipPt);
-        const podScale = cluster.podScale * (0.8 + rng() * 0.48);
-        podMesh.scale.setScalar(podScale);
-        tendrilGroup.add(podMesh);
-
-        // Set initial scale (grown for cluster 0 / reducedMotion, else 0.001)
-        const initScale = reducedMotion || cluster.initialGrown ? 1 : 0.001;
-        tendrilGroup.scale.setScalar(initScale);
-
-        floraRoot.add(tendrilGroup);
-        tendrilRecords.push({
-          group: tendrilGroup,
-          clusterIndex: cIdx,
-          baseQuat: baseQuat.clone(),
-          phase: rng() * Math.PI * 2,
-          swayAmp: 0.045 + rng() * 0.04,
-          tipPod: podMesh,
-          basePodScale: podScale,
-        });
-
-        // Spawn spore orbs drifting upward from pod world/local space
-        const sporesPerPod = Math.max(2, Math.floor(cluster.sporeCount / cluster.tendrilCount));
-        const tipLocal = tipPt
-          .clone()
-          .applyQuaternion(baseQuat)
-          .add(tempPos);
-
-        for (let sp = 0; sp < sporesPerPod; sp++) {
-          sporePositions.push(
-            tipLocal.x + (rng() - 0.5) * 0.16,
-            tipLocal.y + (rng() - 0.5) * 0.12,
-            tipLocal.z + (rng() - 0.5) * 0.16
-          );
-          const sc =
-            rng() > 0.65
-              ? materialsAndGeos.lastLight
-              : rng() > 0.35
-                ? materialsAndGeos.horizonPink
-                : materialsAndGeos.twilightLilac;
-          sporeColors.push(sc.r, sc.g, sc.b);
-          sporeSizes.push(5 + rng() * 11);
-          sporePhases.push(rng());
-          sporeSpeeds.push(0.09 + rng() * 0.12);
-          sporeClusters.push(cIdx);
+    // Helper: outward radial direction from spine centreline at height y
+    function getOutwardDir(pt: THREE.Vector3): THREE.Vector3 {
+      let best = vertSamples[0];
+      let bestDy = Infinity;
+      for (let i = 0; i < vertSamples.length; i++) {
+        const dy = Math.abs(vertSamples[i].y - pt.y);
+        if (dy < bestDy) {
+          bestDy = dy;
+          best = vertSamples[i];
         }
       }
+      const d = new THREE.Vector3(pt.x - best.x, 0.12, pt.z - best.z);
+      return d.lengthSq() > 0.0001 ? d.normalize() : new THREE.Vector3(1, 0.1, 0).normalize();
+    }
 
-      // 2. Fern fronds (instanced blades along curved spine-normal arcs)
-      for (let f = 0; f < cluster.frondCount; f++) {
-        sampleInBand(cluster.yCenter, cluster.yHalfSpan);
+    // 2. Side curling tendrils peeling off main vines
+    vineCurves.forEach((curve, vIdx) => {
+      const count = 9;
+      for (let i = 0; i < count; i++) {
+        const t = 0.06 + (i / count) * 0.88 + (rng() - 0.5) * 0.04;
+        const pt = curve.getPointAt(THREE.MathUtils.clamp(t, 0.02, 0.98));
+        const out = getOutwardDir(pt);
 
-        const frondLen = 0.24 + rng() * 0.22;
-        const frondQuat = new THREE.Quaternion().setFromUnitVectors(
-          upAxis,
-          tempNorm
-        );
-        const sideTwist = rng() * Math.PI * 2;
-        const frondCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0, 0, 0),
-          new THREE.Vector3(
-            Math.cos(sideTwist) * 0.06,
-            frondLen * 0.45,
-            Math.sin(sideTwist) * 0.06
-          ),
-          new THREE.Vector3(
-            Math.cos(sideTwist) * 0.18,
-            frondLen * 0.88,
-            Math.sin(sideTwist) * 0.18
-          ),
-        ]);
+        const len = 0.2 + rng() * 0.22;
+        const bend = (rng() > 0.5 ? 1 : -1) * (0.08 + rng() * 0.08);
+        const cPts: THREE.Vector3[] = [];
+        for (let s = 0; s <= 8; s++) {
+          const st = s / 8;
+          let x = Math.sin(st * Math.PI * 0.9) * bend;
+          let y = st * len;
+          let z = Math.cos(st * Math.PI) * 0.03;
+          if (st > 0.55) {
+            const ct = (st - 0.55) / 0.45;
+            x += Math.cos(ct * Math.PI * 2.1) * 0.045 * ct;
+            z += Math.sin(ct * Math.PI * 2.1) * 0.045 * ct;
+          }
+          cPts.push(new THREE.Vector3(x, y, z));
+        }
 
-        for (let b = 0; b < cluster.bladesPerFrond; b++) {
-          const t = (b + 0.5) / cluster.bladesPerFrond;
-          const pt = frondCurve.getPoint(t);
-          const tangent = frondCurve.getTangent(t);
-          const pairSide = b % 2 === 0 ? 1 : -1;
+        const tCurve = new THREE.CatmullRomCurve3(cPts);
+        const tGeo = createTaperedTubeGeometry(tCurve, 16, 0.007, 0.0022, 5);
+        disposedGeos.push(tGeo);
 
-          const bladeMat4 = new THREE.Matrix4();
-          const bPos = pt.clone().applyQuaternion(frondQuat).add(tempPos);
+        const tGroup = new THREE.Group();
+        tGroup.position.copy(pt);
+        const baseQuat = new THREE.Quaternion().setFromUnitVectors(upAxis, out);
+        tGroup.quaternion.copy(baseQuat);
+        tGroup.scale.setScalar(reducedMotion ? 1 : 0.001);
+        tGroup.add(new THREE.Mesh(tGeo, assets.tendrilMat));
 
-          const bQuat = new THREE.Quaternion()
-            .setFromUnitVectors(upAxis, tangent.clone().applyQuaternion(frondQuat).normalize())
-            .multiply(
-              new THREE.Quaternion().setFromEuler(
-                new THREE.Euler(0.35 + t * 0.35, sideTwist + pairSide * 1.15, pairSide * 0.55)
-              )
-            );
-          const bScale = (0.55 + Math.sin(t * Math.PI) * 0.85) * (0.7 + cIdx * 0.12);
-          bladeMat4.compose(
-            bPos,
-            bQuat,
-            new THREE.Vector3(bScale, bScale, bScale)
+        floraRoot.add(tGroup);
+        tendrilRecords.push({
+          group: tGroup,
+          tAlong: t,
+          baseQuat: baseQuat.clone(),
+          phase: rng() * Math.PI * 2 + vIdx,
+          growth: reducedMotion ? 1 : 0,
+        });
+      }
+    });
+
+    // 3. Alien heart/teardrop leaves alternating along the vines (instanced)
+    vineCurves.forEach((curve) => {
+      const leavesPerVine = 42;
+      for (let i = 0; i < leavesPerVine; i++) {
+        const t = 0.02 + (i / leavesPerVine) * 0.95;
+        const pt = curve.getPointAt(t);
+        const out = getOutwardDir(pt);
+        const side = i % 2 === 0 ? 1 : -1;
+
+        const leafQuat = new THREE.Quaternion()
+          .setFromUnitVectors(upAxis, out)
+          .multiply(
+            new THREE.Quaternion().setFromEuler(
+              new THREE.Euler(0.35 + rng() * 0.35, side * 0.9 + (rng() - 0.5) * 0.4, side * 0.45)
+            )
           );
+        const s = 0.72 + rng() * 0.58;
+        const mat = new THREE.Matrix4().compose(
+          pt.clone().addScaledVector(out, 0.015),
+          leafQuat,
+          new THREE.Vector3(s, s, s)
+        );
 
-          const col = materialsAndGeos.duskBlue
-            .clone()
-            .lerp(materialsAndGeos.twilightLilac, Math.pow(t, 0.75));
+        const col = assets.violetDusk
+          .clone()
+          .lerp(assets.twilightLilac, 0.35 + rng() * 0.55);
 
-          bladeRecords.push({
-            clusterIndex: cIdx,
-            baseMatrix: bladeMat4,
-            phase: rng() * Math.PI * 2,
-            swayOffset: new THREE.Vector3(
-              (rng() - 0.5) * 0.02,
-              0,
-              (rng() - 0.5) * 0.02
-            ),
-            color: col,
+        leafRecords.push({
+          tAlong: t,
+          baseMatrix: mat,
+          phase: rng() * Math.PI * 2,
+          growth: reducedMotion ? 1 : 0,
+          vel: 0,
+          color: col,
+        });
+      }
+    });
+
+    const leafMesh = new THREE.InstancedMesh(
+      assets.leafGeo,
+      assets.leafMat,
+      leafRecords.length
+    );
+    leafMesh.frustumCulled = false;
+    leafRecords.forEach((l, i) => {
+      leafMesh.setColorAt(i, l.color);
+      leafMesh.setMatrixAt(i, l.baseMatrix);
+    });
+    if (leafMesh.instanceColor) leafMesh.instanceColor.needsUpdate = true;
+    leafMesh.instanceMatrix.needsUpdate = true;
+    floraRoot.add(leafMesh);
+    leafMeshRef.current = leafMesh;
+
+    // 4. Small closed buds along the vines (instanced, 18 buds)
+    const budCount = 18;
+    for (let i = 0; i < budCount; i++) {
+      const curve = vineCurves[i % vineCurves.length];
+      const t = 0.05 + (i / budCount) * 0.9;
+      const pt = curve.getPointAt(t);
+      const out = getOutwardDir(pt);
+      const bQuat = new THREE.Quaternion().setFromUnitVectors(upAxis, out);
+      const s = 0.8 + rng() * 0.45;
+      const mat = new THREE.Matrix4().compose(
+        pt.clone().addScaledVector(out, 0.016),
+        bQuat,
+        new THREE.Vector3(s, s, s)
+      );
+      budRecords.push({
+        tAlong: t,
+        baseMatrix: mat,
+        phase: rng() * Math.PI * 2,
+        growth: reducedMotion ? 1 : 0,
+      });
+    }
+
+    const budMesh = new THREE.InstancedMesh(
+      assets.budGeo,
+      assets.budMat,
+      budRecords.length
+    );
+    budMesh.frustumCulled = false;
+    budRecords.forEach((b, i) => budMesh.setMatrixAt(i, b.baseMatrix));
+    budMesh.instanceMatrix.needsUpdate = true;
+    floraRoot.add(budMesh);
+    budMeshRef.current = budMesh;
+
+    // 5. Five large blooming alien flowers (one per zoom level)
+    FLOWER_TS.forEach((t, fIdx) => {
+      const curve = vineCurves[fIdx % vineCurves.length];
+      const pt = curve.getPointAt(t);
+      const out = getOutwardDir(pt);
+
+      const flowerGroup = new THREE.Group();
+      flowerGroup.position.copy(pt).addScaledVector(out, 0.032);
+      const fQuat = new THREE.Quaternion().setFromUnitVectors(upAxis, out);
+      flowerGroup.quaternion.copy(fQuat);
+
+      const baseScale = 0.9 + fIdx * 0.14;
+      const initialOpen = fIdx === 0 || reducedMotion;
+      flowerGroup.scale.setScalar(initialOpen ? baseScale : 0.001);
+
+      // Glowing core (--last-light)
+      const coreMesh = new THREE.Mesh(assets.coreGeo, assets.coreMat);
+      coreMesh.position.y = 0.04;
+      flowerGroup.add(coreMesh);
+
+      // 10 radiating filaments with glowing tips
+      const filamentCount = 10;
+      for (let fi = 0; fi < filamentCount; fi++) {
+        const ang = (fi / filamentCount) * Math.PI * 2 + rng() * 0.2;
+        const fPivot = new THREE.Group();
+        fPivot.position.y = 0.035;
+        fPivot.rotation.set(0.32 + rng() * 0.25, ang, 0);
+
+        const stem = new THREE.Mesh(assets.filamentGeo, assets.filamentMat);
+        const tip = new THREE.Mesh(assets.filamentTipGeo, assets.filamentTipMat);
+        tip.position.y = 0.13;
+        fPivot.add(stem, tip);
+        flowerGroup.add(fPivot);
+      }
+
+      // 3 staggered layers of curved translucent iridescent petals
+      const layerSpecs = [
+        { count: 6, closed: 0.18, open: 0.72, scale: 0.82, delay: 0.0 },
+        { count: 7, closed: 0.24, open: 1.05, scale: 1.02, delay: 0.18 },
+        { count: 8, closed: 0.3, open: 1.32, scale: 1.18, delay: 0.36 },
+      ];
+
+      const petalLayers: FlowerRecord["petalLayers"] = [];
+
+      layerSpecs.forEach((spec, lIdx) => {
+        const layerArr: FlowerRecord["petalLayers"][number] = [];
+        for (let pIdx = 0; pIdx < spec.count; pIdx++) {
+          const ringPivot = new THREE.Group();
+          ringPivot.rotation.y = (pIdx / spec.count) * Math.PI * 2 + lIdx * 0.42;
+
+          const petalPivot = new THREE.Group();
+          petalPivot.rotation.x = initialOpen ? spec.open : spec.closed;
+
+          const petalMesh = new THREE.Mesh(assets.petalGeo, assets.petalMat);
+          petalMesh.scale.setScalar(spec.scale);
+          petalPivot.add(petalMesh);
+          ringPivot.add(petalPivot);
+          flowerGroup.add(ringPivot);
+
+          layerArr.push({
+            pivot: petalPivot,
+            closedAngle: spec.closed,
+            openAngle: spec.open,
+            delay: spec.delay,
           });
         }
+        petalLayers.push(layerArr);
+      });
+
+      floraRoot.add(flowerGroup);
+      flowerRecords.push({
+        group: flowerGroup,
+        tAlong: t,
+        openProgress: initialOpen ? 1 : 0,
+        baseScale,
+        phase: fIdx * 1.45,
+        petalLayers,
+        coreMesh,
+        initialOpen,
+      });
+
+      // Bioluminescent spores rising from each bloom
+      const sporeCount = 26 + fIdx * 12;
+      for (let sp = 0; sp < sporeCount; sp++) {
+        sporePositions.push(
+          flowerGroup.position.x + (rng() - 0.5) * 0.22,
+          flowerGroup.position.y + (rng() - 0.5) * 0.14,
+          flowerGroup.position.z + (rng() - 0.5) * 0.22
+        );
+        const sc =
+          rng() > 0.65
+            ? assets.lastLight
+            : rng() > 0.32
+              ? assets.horizonPink
+              : assets.twilightLilac;
+        sporeColors.push(sc.r, sc.g, sc.b);
+        sporeSizes.push(5 + rng() * 11);
+        sporePhases.push(rng());
+        sporeSpeeds.push(0.08 + rng() * 0.11);
+        sporeFlowers.push(fIdx);
       }
     });
 
-    // InstancedMesh for all fern blades (1 draw call!)
-    const frondMesh = new THREE.InstancedMesh(
-      materialsAndGeos.bladeGeo,
-      materialsAndGeos.bladeMat,
-      bladeRecords.length
-    );
-    frondMesh.frustumCulled = false;
-    bladeRecords.forEach((rec, i) => {
-      frondMesh.setColorAt(i, rec.color);
-      frondMesh.setMatrixAt(i, rec.baseMatrix);
-    });
-    if (frondMesh.instanceColor) frondMesh.instanceColor.needsUpdate = true;
-    frondMesh.instanceMatrix.needsUpdate = true;
-    floraRoot.add(frondMesh);
-    frondMeshRef.current = frondMesh;
-
-    // Points draw call for all spore orbs (1 draw call!)
+    // Spore Points draw call (1 draw call)
     const sporeGeo = new THREE.BufferGeometry();
-    sporeGeo.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(sporePositions, 3)
-    );
-    sporeGeo.setAttribute(
-      "aColor",
-      new THREE.Float32BufferAttribute(sporeColors, 3)
-    );
-    sporeGeo.setAttribute(
-      "aSize",
-      new THREE.Float32BufferAttribute(sporeSizes, 1)
-    );
-    sporeGeo.setAttribute(
-      "aPhase",
-      new THREE.Float32BufferAttribute(sporePhases, 1)
-    );
-    sporeGeo.setAttribute(
-      "aSpeed",
-      new THREE.Float32BufferAttribute(sporeSpeeds, 1)
-    );
-    sporeGeo.setAttribute(
-      "aCluster",
-      new THREE.Float32BufferAttribute(sporeClusters, 1)
-    );
+    sporeGeo.setAttribute("position", new THREE.Float32BufferAttribute(sporePositions, 3));
+    sporeGeo.setAttribute("aColor", new THREE.Float32BufferAttribute(sporeColors, 3));
+    sporeGeo.setAttribute("aSize", new THREE.Float32BufferAttribute(sporeSizes, 1));
+    sporeGeo.setAttribute("aPhase", new THREE.Float32BufferAttribute(sporePhases, 1));
+    sporeGeo.setAttribute("aSpeed", new THREE.Float32BufferAttribute(sporeSpeeds, 1));
+    sporeGeo.setAttribute("aFlower", new THREE.Float32BufferAttribute(sporeFlowers, 1));
     disposedGeos.push(sporeGeo);
 
-    const sporePoints = new THREE.Points(sporeGeo, materialsAndGeos.sporeMat);
+    const sporePoints = new THREE.Points(sporeGeo, assets.sporeMat);
     sporePoints.frustumCulled = false;
     floraRoot.add(sporePoints);
 
     spinGroup.add(floraRoot);
-    rootGroupRef.current = floraRoot;
+    vineRecordsRef.current = vineRecords;
     tendrilRecordsRef.current = tendrilRecords;
-    bladeRecordsRef.current = bladeRecords;
+    leafRecordsRef.current = leafRecords;
+    budRecordsRef.current = budRecords;
+    flowerRecordsRef.current = flowerRecords;
 
     return () => {
       spinGroup.remove(floraRoot);
       disposedGeos.forEach((g) => g.dispose());
+      vineRecordsRef.current = [];
       tendrilRecordsRef.current = [];
-      bladeRecordsRef.current = [];
-      frondMeshRef.current = null;
-      rootGroupRef.current = null;
+      leafRecordsRef.current = [];
+      budRecordsRef.current = [];
+      flowerRecordsRef.current = [];
+      leafMeshRef.current = null;
+      budMeshRef.current = null;
     };
-  }, [spinGroupRef, materialsAndGeos, reducedMotion, readyKey]);
+  }, [spinGroupRef, assets, reducedMotion, readyKey]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -719,88 +913,143 @@ export function NebulaPlants({
     const p = scrollProgressRef.current;
     const velBoost = reducedMotion
       ? 0
-      : Math.min(Math.abs(scrollVelocityRef.current) * 0.9, 1.0);
+      : Math.min(Math.abs(scrollVelocityRef.current) * 0.85, 1.0);
 
-    // Advance cluster growth smoothly (0 -> 1 over ~1.2s) once scroll reaches cluster; stays grown
-    const growths = clusterGrowthRef.current;
-    for (let c = 0; c < CLUSTERS.length; c++) {
-      if (reducedMotion || CLUSTERS[c].initialGrown) {
-        growths[c] = 1;
-      } else if (p >= CLUSTERS[c].triggerP - 0.12 && growths[c] < 1) {
-        growths[c] = Math.min(1, growths[c] + dt / 1.2);
+    // Monotonic top-to-bottom vine growth slightly ahead of the camera
+    if (reducedMotion) {
+      vineGrowthRef.current = 1;
+    } else {
+      const targetG = Math.min(1, 0.22 + p * 0.94);
+      if (targetG > vineGrowthRef.current) {
+        vineGrowthRef.current = Math.min(
+          1,
+          vineGrowthRef.current + (targetG - vineGrowthRef.current) * (1 - Math.exp(-dt * 4.5)) + dt * 0.02
+        );
       }
     }
+    const vg = vineGrowthRef.current;
 
-    // Update tendril growth, gentle sway + velocity sway, and pod pulse
+    // 1. Update main vine drawRange
+    const vines = vineRecordsRef.current;
+    for (let i = 0; i < vines.length; i++) {
+      const v = vines[i];
+      v.mesh.geometry.setDrawRange(0, Math.floor(vg * v.totalIndices));
+    }
+
+    // 2. Update side tendrils (grow as vine passes, gentle sway + velocity)
     const tendrils = tendrilRecordsRef.current;
     for (let i = 0; i < tendrils.length; i++) {
-      const rec = tendrils[i];
-      const g = growths[rec.clusterIndex];
-      // Smooth easeOutCubic growth
-      const easeG = 1 - Math.pow(1 - g, 3);
-      const s = Math.max(0.001, easeG);
-      rec.group.scale.setScalar(s);
+      const tr = tendrils[i];
+      if (reducedMotion) {
+        tr.growth = 1;
+      } else if (vg >= tr.tAlong && tr.growth < 1) {
+        tr.growth = Math.min(1, tr.growth + dt / 0.9);
+      }
+      const easeG = 1 - Math.pow(1 - tr.growth, 3);
+      tr.group.scale.setScalar(Math.max(0.001, easeG));
 
       if (!reducedMotion) {
-        const sway =
-          Math.sin(t * 1.15 + rec.phase) * (rec.swayAmp + velBoost * 0.08);
-        const swayZ =
-          Math.cos(t * 0.9 + rec.phase * 1.3) * (rec.swayAmp * 0.8 + velBoost * 0.06);
-        tmpEuler.set(sway, 0, swayZ);
+        const sway = Math.sin(t * 1.15 + tr.phase) * (0.04 + velBoost * 0.07);
+        tmpEuler.set(sway, 0, sway * 0.7);
         tmpQuat.setFromEuler(tmpEuler);
-        rec.group.quaternion.copy(rec.baseQuat).multiply(tmpQuat);
-
-        if (rec.tipPod) {
-          const podBloom = Math.max(0.001, Math.min(1, (easeG - 0.35) / 0.65));
-          const pulse = 1 + Math.sin(t * 2.0 + rec.phase) * 0.1;
-          rec.tipPod.scale.setScalar(rec.basePodScale * podBloom * pulse);
-        }
+        tr.group.quaternion.copy(tr.baseQuat).multiply(tmpQuat);
       }
     }
 
-    // Pulse emissive intensity softly on bulb pods
-    if (!reducedMotion) {
-      materialsAndGeos.pinkPodMat.emissiveIntensity =
-        0.72 + Math.sin(t * 1.7) * 0.22;
-      materialsAndGeos.warmPodMat.emissiveIntensity =
-        0.68 + Math.cos(t * 1.5 + 0.8) * 0.2;
-    }
-
-    // Update instanced fern blade growth & gentle breeze
-    const frondMesh = frondMeshRef.current;
-    const blades = bladeRecordsRef.current;
-    if (frondMesh && blades.length > 0) {
-      for (let i = 0; i < blades.length; i++) {
-        const b = blades[i];
-        const g = growths[b.clusterIndex];
-        const easeG = 1 - Math.pow(1 - g, 3);
-        const sc = Math.max(0.001, easeG);
-
-        b.baseMatrix.decompose(tmpPos, tmpDecompQuat, tmpScale);
-        tmpScale.multiplyScalar(sc);
-
-        if (!reducedMotion) {
-          const sway = Math.sin(t * 1.25 + b.phase) * (0.012 + velBoost * 0.018);
-          tmpPos.x += sway;
-          tmpEuler.set(sway * 1.4, 0, sway);
+    // 3. Update instanced leaves (soft spring pop as vine passes)
+    const leafMesh = leafMeshRef.current;
+    const leaves = leafRecordsRef.current;
+    if (leafMesh && leaves.length > 0) {
+      for (let i = 0; i < leaves.length; i++) {
+        const l = leaves[i];
+        if (reducedMotion) {
+          l.growth = 1;
+        } else if (vg >= l.tAlong) {
+          const force = (1 - l.growth) * 140;
+          const damp = l.vel * 12;
+          l.vel += (force - damp) * dt;
+          l.growth = Math.max(0, l.growth + l.vel * dt);
+        }
+        l.baseMatrix.decompose(tmpPos, tmpDecompQuat, tmpScale);
+        tmpScale.multiplyScalar(Math.max(0.001, l.growth));
+        if (!reducedMotion && l.growth > 0.05) {
+          const sway = Math.sin(t * 1.3 + l.phase) * (0.05 + velBoost * 0.06);
+          tmpEuler.set(sway, 0, sway * 0.5);
           tmpQuat.setFromEuler(tmpEuler);
           tmpDecompQuat.multiply(tmpQuat);
         }
-
         tmpMat.compose(tmpPos, tmpDecompQuat, tmpScale);
-        frondMesh.setMatrixAt(i, tmpMat);
+        leafMesh.setMatrixAt(i, tmpMat);
       }
-      frondMesh.instanceMatrix.needsUpdate = true;
+      leafMesh.instanceMatrix.needsUpdate = true;
     }
 
-    // Update spore orb shader uniforms
+    // 4. Update small closed buds (grow in & swell slightly when nearby)
+    const budMesh = budMeshRef.current;
+    const buds = budRecordsRef.current;
+    if (budMesh && buds.length > 0) {
+      for (let i = 0; i < buds.length; i++) {
+        const b = buds[i];
+        if (reducedMotion) {
+          b.growth = 1;
+        } else if (vg >= b.tAlong && b.growth < 1) {
+          b.growth = Math.min(1, b.growth + dt / 0.8);
+        }
+        const near = Math.exp(-Math.pow((b.tAlong - p) * 5, 2));
+        const swell = reducedMotion ? 1 : 1 + near * 0.22 + Math.sin(t * 2.1 + b.phase) * 0.05;
+        b.baseMatrix.decompose(tmpPos, tmpDecompQuat, tmpScale);
+        tmpScale.multiplyScalar(Math.max(0.001, b.growth) * swell);
+        tmpMat.compose(tmpPos, tmpDecompQuat, tmpScale);
+        budMesh.setMatrixAt(i, tmpMat);
+      }
+      budMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // 5. Update 5 large blooming alien flowers (open staggered by layer over ~1.6s, then breathe)
+    const flowers = flowerRecordsRef.current;
     const sm = sporeMatRef.current;
+    const sporeOpenArr = sm ? (sm.uniforms.uFlowerOpen.value as number[]) : null;
+
+    for (let i = 0; i < flowers.length; i++) {
+      const fl = flowers[i];
+      if (reducedMotion || fl.initialOpen) {
+        fl.openProgress = 1;
+      } else if (p >= fl.tAlong - 0.14 && fl.openProgress < 1) {
+        fl.openProgress = Math.min(1, fl.openProgress + dt / 1.6);
+      }
+
+      const showScale = Math.min(1, Math.max(0.001, vg >= fl.tAlong - 0.04 ? fl.baseScale * Math.min(1, fl.openProgress * 3 + 0.35) : 0.001));
+      fl.group.scale.setScalar(fl.initialOpen ? fl.baseScale : showScale);
+
+      const breathe = reducedMotion ? 0 : Math.sin(t * 1.15 + fl.phase) * 0.07; // ~4 deg
+      for (let lIdx = 0; lIdx < fl.petalLayers.length; lIdx++) {
+        const layer = fl.petalLayers[lIdx];
+        for (let k = 0; k < layer.length; k++) {
+          const pet = layer[k];
+          const localOpen = Math.min(
+            1,
+            Math.max(0, (fl.openProgress - pet.delay) / (1 - pet.delay))
+          );
+          const eased = 1 - Math.pow(1 - localOpen, 3);
+          pet.pivot.rotation.x =
+            pet.closedAngle + (pet.openAngle - pet.closedAngle) * eased + breathe * eased;
+        }
+      }
+
+      if (!reducedMotion) {
+        const corePulse = 1 + Math.sin(t * 2.2 + fl.phase) * 0.12;
+        fl.coreMesh.scale.setScalar(corePulse);
+      }
+
+      if (sporeOpenArr && i < 5) {
+        sporeOpenArr[i] = Math.max(0, (fl.openProgress - 0.2) / 0.8);
+      }
+    }
+
     if (sm) {
       sm.uniforms.uTime.value = t;
       sm.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
       sm.uniforms.uReducedMotion.value = reducedMotion ? 1 : 0;
-      const arr = sm.uniforms.uClusterGrowth.value as number[];
-      for (let c = 0; c < 5; c++) arr[c] = growths[c];
     }
   });
 

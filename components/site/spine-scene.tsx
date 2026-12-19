@@ -543,6 +543,7 @@ function SpineModel({
           twilightLilac: colors.twilightLilac,
           horizonPink: colors.horizonPink,
           lastLight: colors.lastLight,
+          ink: colors.ink,
           starlight: colors.starlight,
         }}
         reducedMotion={reducedMotion}
