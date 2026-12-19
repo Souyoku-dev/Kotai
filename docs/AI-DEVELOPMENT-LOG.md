@@ -167,6 +167,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: None.
 - Iteration / what we changed after review: Applied wider layout, larger type scale, and laptop-fit spacing.
 
+### 23:46 · Visual pass: bedog headings, bigger type, side art, full-width layouts (Harshita, feat/visual-pass)
+- Goal: Switch `--font-display` from Michroma to local `public/fonts/bedog.otf`, raise base body and heading sizes, add reusable decorative `SideArt` using the Google AI Studio assets in `public/assets/`, centre `/ask`'s empty state, and widen `/how-it-works`, `/credits`, and `/explore` to `1360px` full-width layouts.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Apply the site-wide visual pass using `public/fonts/bedog.otf` and the 4 existing assets (`a6-nebula.png`, `astronaut.png`, `b2-bloom.png`, `b5-black-hole.png`). Do not touch header, footer, home hero, or logic.
+- Result: Updated `app/layout.tsx` (localFont `bedog.otf`), `app/globals.css` (`17px` body, `h1-h3` display rule, `side-art-float` keyframes respecting `prefers-reduced-motion`), created `components/site/side-art.tsx`, centred `/ask` empty state with `astronaut.png` (left) and `b2-bloom.png` (right), widened `/how-it-works` (`a6-nebula.png` behind title, `b5-black-hole.png` beside trust box), widened `/credits` (`b5-black-hole.png` beside data table, `a6-nebula.png` beside Built with AI, plus Images and Team briefings), and added `a6-nebula.png` + `b2-bloom.png` to `/explore` with `22px` row titles.
+- Test / verification: `npx eslint` passed (0 errors), raw hex grep returned 0 matches, `npm run build` passed (11/11 static routes, TypeScript passed).
+- Issues and fixes: Used only the 4 assets actually present in `public/assets/` per the asset note.
+- Iteration / what we changed after review: None yet.
+
 ```
 ### HH:MM · Short title (who, PR #)
 - Goal:

@@ -10,6 +10,7 @@ import {
   type Step,
 } from "@/lib/mock/ask";
 import { FactChip } from "@/components/ask/fact-chip";
+import { SideArt } from "@/components/site/side-art";
 
 const AGENTS: Step["agent"][] = ["Guide", "Fetcher", "Explainer", "Checker"];
 
@@ -224,57 +225,153 @@ export function AskClient() {
     void submitQuestion(input);
   }
 
-  return (
-    <div className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-[760px] flex-col px-4 pt-28 pb-8 sm:px-6">
-      <header className="mb-8 text-center">
-        <h1
-          className="text-3xl tracking-[0.08em] uppercase sm:text-4xl"
-          style={{
-            fontFamily: "var(--font-display), var(--font-geist-sans), sans-serif",
-            color: "var(--starlight)",
-          }}
-        >
-          ASK KŌTAI
-        </h1>
-        <p
-          className="font-sans mx-auto mt-3 max-w-[560px] text-sm leading-relaxed sm:text-[15px]"
-          style={{ color: "color-mix(in srgb, var(--starlight) 78%, transparent)" }}
-        >
-          Space questions answered with live NASA and ISRO data. Every number
-          verified.
-        </p>
-      </header>
+  const isEmpty = messages.length === 0 && !loading;
 
-      <div aria-live="polite" className="sr-only">
-        {liveAnnouncement}
-      </div>
+  const renderSearchForm = (centered: boolean) => (
+    <form
+      onSubmit={handleFormSubmit}
+      className={
+        centered
+          ? "mt-8 flex h-16 w-full max-w-[720px] items-center gap-3 rounded-[18px] border px-5 backdrop-blur-md"
+          : "sticky bottom-4 z-20 mt-auto flex items-center gap-2 rounded-full border p-1.5 pl-4 backdrop-blur-md"
+      }
+      style={{
+        backgroundColor: "color-mix(in srgb, var(--ink) 80%, var(--dusk-blue))",
+        borderColor: "color-mix(in srgb, var(--starlight) 20%, transparent)",
+      }}
+    >
+      <input
+        type="text"
+        value={input}
+        disabled={loading}
+        onChange={(event) => setInput(event.target.value)}
+        placeholder="Ask KŌTAI anything about space…"
+        aria-label="Ask KŌTAI anything about space"
+        className={`font-sans min-w-0 flex-1 bg-transparent placeholder:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 ${
+          centered ? "text-[18px]" : "text-[15px]"
+        }`}
+        style={{
+          color: "var(--starlight)",
+          outlineColor: "var(--twilight-lilac)",
+        }}
+      />
+      <button
+        type="submit"
+        disabled={loading || !input.trim()}
+        className="font-mono shrink-0 cursor-pointer rounded-full border px-5 py-2.5 text-[13px] font-medium tracking-[0.06em] uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2"
+        style={{
+          backgroundColor: "color-mix(in srgb, var(--twilight-lilac) 22%, var(--ink))",
+          borderColor: "color-mix(in srgb, var(--twilight-lilac) 50%, transparent)",
+          color: "var(--starlight)",
+          outlineColor: "var(--twilight-lilac)",
+        }}
+      >
+        Send
+      </button>
+    </form>
+  );
 
-      <section className="flex flex-1 flex-col gap-4 pb-6">
-        {messages.length === 0 && !loading ? (
-          <motion.div
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
-            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
-            className="flex flex-wrap justify-center gap-2.5 py-6"
-          >
-            {STARTER_QUESTIONS.map((question) => (
-              <button
-                key={question}
-                type="button"
-                onClick={() => void submitQuestion(question)}
-                className="font-sans cursor-pointer rounded-full border px-4 py-2 text-xs transition-opacity hover:opacity-90 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+  if (isEmpty) {
+    return (
+      <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-[1360px] items-center justify-center px-5 pt-24 pb-12 md:px-6 lg:px-12">
+        <div aria-live="polite" className="sr-only">
+          {liveAnnouncement}
+        </div>
+        <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-[260px_minmax(0,1fr)_260px] lg:gap-12">
+          <SideArt
+            src="/assets/astronaut.png"
+            width={280}
+            height={420}
+            mask="radial"
+            className="mx-auto max-h-[60vh] w-full max-w-[260px]"
+          />
+
+          <div className="flex flex-col items-center text-center">
+            <header>
+              <h1
+                className="text-[clamp(32px,4vw,56px)] leading-tight tracking-[0.08em] uppercase"
                 style={{
-                  backgroundColor: "color-mix(in srgb, var(--ink) 55%, var(--dusk-blue))",
-                  borderColor: "color-mix(in srgb, var(--starlight) 18%, transparent)",
+                  fontFamily: "var(--font-display), var(--font-geist-sans), sans-serif",
                   color: "var(--starlight)",
-                  outlineColor: "var(--twilight-lilac)",
                 }}
               >
-                {question}
-              </button>
-            ))}
-          </motion.div>
-        ) : (
+                ASK KŌTAI
+              </h1>
+              <p
+                className="font-sans mx-auto mt-4 max-w-[580px] text-[17px] leading-relaxed sm:text-[18px]"
+                style={{ color: "color-mix(in srgb, var(--starlight) 85%, transparent)" }}
+              >
+                Space questions answered with live NASA and ISRO data. Every number
+                verified.
+              </p>
+            </header>
+
+            {renderSearchForm(true)}
+
+            <motion.div
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+              className="mt-6 flex flex-wrap justify-center gap-3"
+            >
+              {STARTER_QUESTIONS.map((question) => (
+                <button
+                  key={question}
+                  type="button"
+                  onClick={() => void submitQuestion(question)}
+                  className="font-sans inline-flex h-11 cursor-pointer items-center rounded-full border px-5 text-[15px] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    backgroundColor: "color-mix(in srgb, var(--ink) 55%, var(--dusk-blue))",
+                    borderColor: "color-mix(in srgb, var(--starlight) 18%, transparent)",
+                    color: "var(--starlight)",
+                    outlineColor: "var(--twilight-lilac)",
+                  }}
+                >
+                  {question}
+                </button>
+              ))}
+            </motion.div>
+          </div>
+
+          <SideArt
+            src="/assets/b2-bloom.png"
+            width={260}
+            height={260}
+            mask="radial"
+            className="mx-auto h-[260px] w-[260px]"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-[1360px] flex-col px-5 pt-28 pb-8 md:px-6 lg:px-12">
+      <div className="mx-auto flex w-full max-w-[820px] flex-1 flex-col">
+        <header className="mb-8 text-center">
+          <h1
+            className="text-3xl tracking-[0.08em] uppercase sm:text-4xl"
+            style={{
+              fontFamily: "var(--font-display), var(--font-geist-sans), sans-serif",
+              color: "var(--starlight)",
+            }}
+          >
+            ASK KŌTAI
+          </h1>
+          <p
+            className="font-sans mx-auto mt-3 max-w-[560px] text-[17px] leading-relaxed"
+            style={{ color: "color-mix(in srgb, var(--starlight) 85%, transparent)" }}
+          >
+            Space questions answered with live NASA and ISRO data. Every number
+            verified.
+          </p>
+        </header>
+
+        <div aria-live="polite" className="sr-only">
+          {liveAnnouncement}
+        </div>
+
+        <section className="flex flex-1 flex-col gap-4 pb-6">
           <div className="flex flex-col gap-4">
             {messages.map((message) =>
               message.role === "user" ? (
@@ -283,7 +380,7 @@ export function AskClient() {
                   initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
                   animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
                   transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
-                  className="font-sans max-w-[85%] self-end rounded-2xl rounded-br-sm border px-4 py-2.5 text-sm sm:text-[15px]"
+                  className="font-sans max-w-[85%] self-end rounded-2xl rounded-br-sm border px-4 py-2.5 text-[17px]"
                   style={{
                     backgroundColor: "color-mix(in srgb, var(--violet-dusk) 26%, var(--ink))",
                     borderColor: "color-mix(in srgb, var(--twilight-lilac) 35%, transparent)",
@@ -307,7 +404,7 @@ export function AskClient() {
                 initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
                 animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
-                className="font-mono flex flex-wrap items-center gap-2 self-start rounded-2xl border px-4 py-3 text-xs tracking-[0.06em]"
+                className="font-mono flex flex-wrap items-center gap-2 self-start rounded-2xl border px-4 py-3 text-[13px] tracking-[0.06em]"
                 style={{
                   backgroundColor: "color-mix(in srgb, var(--ink) 62%, var(--dusk-blue))",
                   borderColor: "color-mix(in srgb, var(--starlight) 14%, transparent)",
@@ -322,7 +419,7 @@ export function AskClient() {
                         style={{
                           color: isActive
                             ? "var(--twilight-lilac)"
-                            : "color-mix(in srgb, var(--starlight) 42%, transparent)",
+                            : "color-mix(in srgb, var(--starlight) 70%, transparent)",
                         }}
                       >
                         {agent}
@@ -331,7 +428,7 @@ export function AskClient() {
                         <span
                           aria-hidden="true"
                           style={{
-                            color: "color-mix(in srgb, var(--starlight) 28%, transparent)",
+                            color: "color-mix(in srgb, var(--starlight) 50%, transparent)",
                           }}
                         >
                           →
@@ -343,45 +440,11 @@ export function AskClient() {
               </motion.div>
             ) : null}
           </div>
-        )}
-        <div ref={endRef} />
-      </section>
+          <div ref={endRef} />
+        </section>
 
-      <form
-        onSubmit={handleFormSubmit}
-        className="sticky bottom-4 z-20 mt-auto flex items-center gap-2 rounded-full border p-1.5 pl-4 backdrop-blur-md"
-        style={{
-          backgroundColor: "color-mix(in srgb, var(--ink) 80%, var(--dusk-blue))",
-          borderColor: "color-mix(in srgb, var(--starlight) 20%, transparent)",
-        }}
-      >
-        <input
-          type="text"
-          value={input}
-          disabled={loading}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder="Ask KŌTAI anything about space…"
-          aria-label="Ask KŌTAI anything about space"
-          className="font-sans min-w-0 flex-1 bg-transparent text-sm placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
-          style={{
-            color: "var(--starlight)",
-            outlineColor: "var(--twilight-lilac)",
-          }}
-        />
-        <button
-          type="submit"
-          disabled={loading || !input.trim()}
-          className="font-mono shrink-0 cursor-pointer rounded-full border px-4 py-2 text-xs font-medium tracking-[0.06em] uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2"
-          style={{
-            backgroundColor: "color-mix(in srgb, var(--twilight-lilac) 22%, var(--ink))",
-            borderColor: "color-mix(in srgb, var(--twilight-lilac) 50%, transparent)",
-            color: "var(--starlight)",
-            outlineColor: "var(--twilight-lilac)",
-          }}
-        >
-          Send
-        </button>
-      </form>
+        {renderSearchForm(false)}
+      </div>
     </div>
   );
 }
