@@ -95,6 +95,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: Warm nebula core rendered with a slightly darker centre (`0.65×` vs `1.0×` ring alpha) spotted in the `/agents` screenshot; brightened core gradient stop to `1.15×` so it glows outward naturally.
 - Iteration / what we changed after review: None yet (PR pending human review).
 
+### 19:23 · Fix fonts: remove serif fallback and unify display/sans tokens (Trishanth, fix/fonts)
+- Goal: Ensure `--font-display` uses Michroma (no Nasalization file in `public/fonts/`), Geist is used for body/nav/links/buttons, Geist Mono for small labels, and eliminate the serif fallback across all pages.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Branch `fix/fonts` from updated `main`; edit only `app/layout.tsx`, `app/globals.css`, and font classes in `components/site/header.tsx`; verify build and screenshot navbar and `/credits`; append AI log, commit `"Fix fonts"`, push, and open a PR without merging.
+- Result: Fixed self-referencing `--font-sans: var(--font-sans)` and `--font-heading: var(--font-sans)` in `app/globals.css` (`@theme inline`) to point at `var(--font-geist-sans)` and `var(--font-display)`. Removed `Inter` import/class from `components/site/header.tsx`, applied `font-sans` on `<header>` so nav/links/buttons use Geist, and applied `var(--font-display)` to the `KŌTAI` wordmark. Kept `Michroma` (`--font-display`) in `app/layout.tsx` since `public/fonts/` does not exist.
+- Test / verification: `npm run build` passed (`9/9` static pages). Checked `/` (navbar) and `/credits` at `1440×900` in the browser: all `.woff2` font requests returned HTTP 200, wordmark and headings render in Michroma, nav/links/CTA/body render in Geist, zero standalone `serif` declarations, and zero JS console errors.
+- Issues and fixes: First `npm run build` timed out downloading a `Noto Sans JP` `.woff2` chunk from Google Fonts; retrying the build succeeded cleanly.
+- Iteration / what we changed after review: None yet (PR pending human review).
+
 ## Entry template
 
 ### 19:46 · Video hero replaces spine (Harshita, feat/video-hero)

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Inter } from "next/font/google";
 import {
   AnimatePresence,
   motion,
@@ -13,12 +12,6 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  display: "swap",
-});
 
 const NAV_LINKS = [
   { label: "Demo", href: "/demo" },
@@ -178,7 +171,7 @@ export function Header() {
   return (
     <header
       ref={headerRef}
-      className={`${inter.className} pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-center px-4`}
+      className="font-sans pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-center px-4"
     >
       <motion.div
         className="pointer-events-auto w-full max-w-[880px] origin-top"
@@ -326,7 +319,10 @@ export function Header() {
 
             <span
               className="text-[17px] leading-none font-semibold tracking-[0.04em]"
-              style={{ color: "var(--starlight)" }}
+              style={{
+                fontFamily: "var(--font-display), var(--font-geist-sans), sans-serif",
+                color: "var(--starlight)",
+              }}
             >
               KŌTAI
             </span>
