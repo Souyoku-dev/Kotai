@@ -86,6 +86,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: Initial `mv` failed because `~/Downloads/AI-DEVELOPMENT-LOG.md` was not yet present; paused before committing, then moved and logged once placed in `~/Downloads/`.
 - Iteration / what we changed after review: None yet (PR pending human review).
 
+### 14:48 · Procedural bioluminescent nebula plants on spine (Trishanth, feat/nebula-plants)
+- Goal: Add glowing, translucent procedural space flora growing out of the metallic spine across 5 scroll clusters (My City, India, Earth, Orbit, Deep Space) in the dusk palette.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Branch `feat/nebula-plants`; create `components/site/nebula-plants.tsx` and mount it in `components/site/spine-scene.tsx`; no new packages; use `MeshSurfaceSampler` with curling tendrils (`TubeGeometry`), glowing teardrop bulb pods, instanced fern fronds with Fresnel rim, and GPU spore orbs (`Points`) in CSS-var dusk colours; grow-in on scroll, gentle/velocity sway, static under `prefers-reduced-motion`; verify with `npm run build` and 4 `1440×900` screenshots; do not commit yet.
+- Result: Built 5 distinct clusters (~27k triangles total, under 80k budget) rooted on the spine and parented to `spinGroupRef`. Cluster 0 starts grown; clusters 1–4 grow smoothly over ~1.2s when scrolled into view and stay grown. All motion respects `prefers-reduced-motion`.
+- Test / verification: `npm run build` passed (`9/9` static pages). Captured 4 `1440×900` screenshots in headless browser (`0` console errors, no Next.js dev issue badge): top sprouts, mid-scroll growth, mid ferns/pods close-up, and bottom ethereal blooms with spores.
+- Issues and fixes: None during build or render.
+- Iteration / what we changed after review: Pending user review of screen recording (uncommitted).
+
 ## Entry template
 
 ```

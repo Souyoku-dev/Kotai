@@ -11,6 +11,7 @@ import {
 } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { NebulaPlants } from "@/components/site/nebula-plants";
 
 const MODEL_PATH = "/models/spine.glb";
 const START_ANGLE = Math.PI / 4; // three-quarter angle so S-curve shows at rest
@@ -524,15 +525,32 @@ function SpineModel({
   });
 
   return (
-    <group ref={spinGroupRef} rotation={[BASE_DEPTH_TILT, START_ANGLE, 0]}>
-      <group position={centerOffset}>
-        <primitive
-          object={clonedScene}
-          rotation={uprightRotation}
-          scale={targetScale}
-        />
+    <>
+      <group ref={spinGroupRef} rotation={[BASE_DEPTH_TILT, START_ANGLE, 0]}>
+        <group position={centerOffset}>
+          <primitive
+            object={clonedScene}
+            rotation={uprightRotation}
+            scale={targetScale}
+          />
+        </group>
       </group>
-    </group>
+      <NebulaPlants
+        spinGroupRef={spinGroupRef}
+        palette={{
+          duskBlue: colors.duskBlue,
+          violetDusk: colors.violetDusk,
+          twilightLilac: colors.twilightLilac,
+          horizonPink: colors.horizonPink,
+          lastLight: colors.lastLight,
+          starlight: colors.starlight,
+        }}
+        reducedMotion={reducedMotion}
+        scrollProgressRef={scrollProgressRef}
+        scrollVelocityRef={scrollVelocityRef}
+        readyKey={vertebrae.length}
+      />
+    </>
   );
 }
 
