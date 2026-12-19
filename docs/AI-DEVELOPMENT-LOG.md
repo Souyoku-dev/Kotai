@@ -140,6 +140,33 @@ Times are IST (UTC+05:30).
 - Issues and fixes: Initial `tsc --noEmit` reported stale `.next/types/validator.ts` referencing `app/agents/page.js` from `feat/constellation`; resolved by removing `.next/types` and rebuilding. `public/hero.mp4` is not present yet, so the component uses `https://media.kolpusites.com/earth/earth_compressed.mp4` with a `TODO` comment.
 - Iteration / what we changed after review: None yet.
 
+### 20:28 · Explore page with search, filters and infinite feed (Harshita, feat/explore)
+- Goal: Build `/explore` with debounced search, sort segmented control, 16 filter toggles (desktop sticky rail, tablet chip row, mobile bottom sheet with focus trap), calm hairline item cards, infinite scroll, scroll-driven darkening backdrop, and update the header's `"Start exploring ↗"` links to `/explore`.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Implement `app/explore/page.tsx`, `components/explore/explore-client.tsx`, `lib/mock/explore.ts` (60 sample items, 3 within 24h, `fetchExplore` with 600ms delay), and update only the two `"Start exploring ↗"` hrefs in `components/site/header.tsx`.
+- Result: Created `lib/mock/explore.ts`, `components/explore/explore-client.tsx`, `app/explore/page.tsx`, and updated `components/site/header.tsx` (`href` + `aria-current` for desktop & mobile CTA).
+- Test / verification: `npx eslint app/explore/page.tsx components/explore/explore-client.tsx lib/mock/explore.ts components/site/header.tsx` passed (0 errors), raw hex grep returned 0 matches, `npm run build` passed (11/11 static routes, TypeScript passed).
+- Issues and fixes: Fixed two `react-hooks/set-state-in-effect` ESLint errors in `explore-client.tsx` by deriving `effectiveSort` and running the initial `fetchExplore` call directly inside `useEffect` with a cancellation flag.
+- Iteration / what we changed after review: None yet.
+
+### 20:42 · Explore: remove papers, fix links, stars, spacing (Harshita, PR #16)
+- Goal: Remove `paper`/`arxiv` completely from `/explore`, switch all URLs to exact working pages, make `space-sky` stars visible above a capped darkening backdrop, and give list rows and filter rail more breathing room.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Follow-up fixes on `feat/explore` (PR #16) touching only `components/explore/explore-client.tsx` and `lib/mock/explore.ts`.
+- Result: Removed `"paper"` type and all `arxiv` references (now 3 type toggles: Articles, Videos, Other); updated all URLs to `https://spaceflightnewsapi.net`, `https://www.nasa.gov/news/`, `https://www.youtube.com/@NASA`, `https://www.isro.gov.in`, and `https://images.nasa.gov`; moved darkening backdrop to `-z-20` (below `space-sky` `-z-10`) and capped opacity at `0.55`; increased row padding to `32px 0`, row internal gaps (`8px`/`6px`/`10px`/`14px`), hairline to `--starlight` at `8%`, rail gap to `64px`, and search-to-list gap to `24px`.
+- Test / verification: `grep -rniE "paper|arxiv|#[0-9a-f]{3,8}"` returned 0 matches; `npm run build` passed (11/11 static routes, TypeScript passed).
+- Issues and fixes: Caught and updated the subtitle text from `"papers"` to `"reports"`.
+- Iteration / what we changed after review: Applied all 4 review items above.
+
+### 20:52 · Explore: wider layout, bigger type, fits laptop screens (Harshita, PR #16)
+- Goal: Widen `/explore` so filters sit on the far left, scale up typography for legibility, and tighten vertical rhythm so the whole filter rail and multiple rows fit comfortably on 1366×768 and 1440×900 laptops.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Layout-only update to `components/explore/explore-client.tsx` on `feat/explore` (PR #16).
+- Result: Widened container to `max-w-[1360px]` (`px-5 md:px-6 lg:px-12`), aligned header block with left rail edge, switched grid to `260px` rail + `1fr` list with `72px` gap (description capped at `max-w-[900px]`), made rail sticky at `top-[104px]` with its own overflow scroll if taller than viewport, bumped typography (title `clamp(32px,3.2vw,48px)`, subtitle `18px`, row title `21px`, description `16px`, meta/chips/sort `13px`, action `15px`), and tuned row padding (`24px 0`) and spacing (`6 / 4 / 8 / 10px`).
+- Test / verification: `npm run build` passed (11/11 static routes, TypeScript passed).
+- Issues and fixes: None.
+- Iteration / what we changed after review: Applied wider layout, larger type scale, and laptop-fit spacing.
+
 ```
 ### HH:MM · Short title (who, PR #)
 - Goal:
