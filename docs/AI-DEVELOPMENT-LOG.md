@@ -95,6 +95,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: Warm nebula core rendered with a slightly darker centre (`0.65×` vs `1.0×` ring alpha) spotted in the `/agents` screenshot; brightened core gradient stop to `1.15×` so it glows outward naturally.
 - Iteration / what we changed after review: None yet (PR pending human review).
 
+### 17:04 · Fonts unified site-wide (Trishanth, feat/fonts)
+- Goal: Confirm revert to pre-Orbital-Instrument `main` (PR #9 closed without merge) and fix the self-referencing `--font-sans` variable in `app/globals.css` so body, footer, and headings stop falling back to serif.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Step 1 revert check (verify pill navbar, Michroma heading, purple nebula sky, PR #9 closed); Step 2 on `feat/fonts` edit only `app/globals.css` (`--font-sans: var(--font-geist-sans)`, `--font-heading: var(--font-display)`), do not touch `header.tsx` or any other component, check lint/tsc/build, capture desktop and mobile screenshots, report any remaining serif element and why, commit, push, and open a PR without merging.
+- Result: Updated lines 8 and 10 of `app/globals.css`. Body, footer, and headings across `/`, `/credits`, and `/agents` (404) render in Geist sans-serif with zero serif fallback. Reported remaining serif in `<header>` (caused by `header.tsx` applying `inter.className` without a `sans-serif` generic fallback when `Inter` / `Arial` are unavailable in the local Linux browser).
+- Test / verification: `npx tsc --noEmit` passed (0 errors); `npm run build` passed (`9/9` static pages); `npm run lint` failed only on 3 pre-existing errors in untouched `components/site/spine-scene.tsx` (`react-hooks/immutability` at line 462, `react-hooks/refs` at line 644). Captured 5 screenshots (`1440×900` home top, footer, `/credits`, `/agents`, and `390×844` mobile home top) with `0` console errors.
+- Issues and fixes: First `npx tsc --noEmit` reported a stale `.next/types/validator.ts` import of removed `/api/telemetry`; regenerated via `npm run build`, then `tsc --noEmit` passed cleanly.
+- Iteration / what we changed after review: None yet (PR pending human review).
+
 ## Entry template
 
 ```
