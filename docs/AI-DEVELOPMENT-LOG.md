@@ -149,6 +149,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: Fixed two `react-hooks/set-state-in-effect` ESLint errors in `explore-client.tsx` by deriving `effectiveSort` and running the initial `fetchExplore` call directly inside `useEffect` with a cancellation flag.
 - Iteration / what we changed after review: None yet.
 
+### 20:42 · Explore: remove papers, fix links, stars, spacing (Harshita, PR #16)
+- Goal: Remove `paper`/`arxiv` completely from `/explore`, switch all URLs to exact working pages, make `space-sky` stars visible above a capped darkening backdrop, and give list rows and filter rail more breathing room.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Follow-up fixes on `feat/explore` (PR #16) touching only `components/explore/explore-client.tsx` and `lib/mock/explore.ts`.
+- Result: Removed `"paper"` type and all `arxiv` references (now 3 type toggles: Articles, Videos, Other); updated all URLs to `https://spaceflightnewsapi.net`, `https://www.nasa.gov/news/`, `https://www.youtube.com/@NASA`, `https://www.isro.gov.in`, and `https://images.nasa.gov`; moved darkening backdrop to `-z-20` (below `space-sky` `-z-10`) and capped opacity at `0.55`; increased row padding to `32px 0`, row internal gaps (`8px`/`6px`/`10px`/`14px`), hairline to `--starlight` at `8%`, rail gap to `64px`, and search-to-list gap to `24px`.
+- Test / verification: `grep -rniE "paper|arxiv|#[0-9a-f]{3,8}"` returned 0 matches; `npm run build` passed (11/11 static routes, TypeScript passed).
+- Issues and fixes: Caught and updated the subtitle text from `"papers"` to `"reports"`.
+- Iteration / what we changed after review: Applied all 4 review items above.
+
 ```
 ### HH:MM · Short title (who, PR #)
 - Goal:

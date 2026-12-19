@@ -1,6 +1,6 @@
 // Swap for fetch("/api/explore") later.
 
-export type ExploreItemType = "article" | "video" | "paper" | "other";
+export type ExploreItemType = "article" | "video" | "other";
 export type ExploreSubtype = "gallery" | "report";
 export type ExploreTimeRange = "7d" | "30d" | "1y" | "all";
 export type ExploreSort = "newest" | "oldest" | "relevant";
@@ -61,17 +61,15 @@ function daysAgo(days: number): string {
 const SOURCE_META = {
   article: [
     { source: "Spaceflight News", url: "https://spaceflightnewsapi.net" },
-    { source: "NASA News", url: "https://www.nasa.gov" },
+    { source: "NASA News", url: "https://www.nasa.gov/news/" },
   ],
   video: [
-    { source: "ISRO YouTube", url: "https://www.youtube.com/@isroofficial" },
-    { source: "NASA YouTube", url: "https://www.nasa.gov" },
-  ],
-  paper: [
-    { source: "arXiv astro-ph", url: "https://arxiv.org/list/astro-ph" },
+    { source: "NASA YouTube", url: "https://www.youtube.com/@NASA" },
+    { source: "ISRO", url: "https://www.isro.gov.in" },
   ],
   other: [
     { source: "NASA Image Library", url: "https://images.nasa.gov" },
+    { source: "ISRO", url: "https://www.isro.gov.in" },
   ],
 } as const;
 
@@ -101,7 +99,8 @@ const SEED_ENTRIES: Array<{
     hours: 11,
   },
   {
-    type: "paper",
+    type: "other",
+    subtype: "gallery",
     title: "Water vapor signatures in the terminator spectrum of a temperate sub-Neptune",
     description:
       "Transmission spectroscopy constraints from three consecutive transits narrow atmospheric metallicity and cloud deck pressure.",
@@ -139,7 +138,8 @@ const SEED_ENTRIES: Array<{
     tags: ["Earth from orbit", "Launches"],
   },
   {
-    type: "paper",
+    type: "other",
+    subtype: "report",
     title: "Thermal inertia mapping of permanently shadowed craters near the lunar south pole",
     description:
       "Combining microwave radiometry and laser altimetry reveals patchy surface roughness across cold-trap interiors.",
@@ -160,7 +160,7 @@ const SEED_ENTRIES: Array<{
     tags: ["Moon & Mars", "NASA"],
   },
   {
-    type: "paper",
+    type: "article",
     title: "Updated spin-state catalog for 140 small main-belt asteroids",
     description:
       "Sparse light-curve inversion yields axial tilts and sidereal periods across multiple collisional families.",
@@ -189,7 +189,7 @@ const SEED_ENTRIES: Array<{
     tags: ["ISRO", "Earth from orbit", "Launches"],
   },
   {
-    type: "paper",
+    type: "article",
     title: "Solar cycle 25 asymmetry and sunspot latitude drift models",
     description:
       "Dynamo simulations reproduce the hemispheric lag observed in magnetograms over the past four years.",
@@ -218,7 +218,8 @@ const SEED_ENTRIES: Array<{
     tags: ["Asteroids", "Launches"],
   },
   {
-    type: "paper",
+    type: "other",
+    subtype: "report",
     title: "Aerosol optical depth retrieval over coastal megacities from orbit",
     description:
       "Cloud masking improves hourly air-quality estimates across humid tropical regions.",
