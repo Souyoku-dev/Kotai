@@ -124,6 +124,13 @@ Times are IST (UTC+05:30).
 
 ## Entry template
 
+### 19:58 · How it works + Credits pages (Harshita, feat/info-pages)
+- Goal: Build static, accessible `/how-it-works` and `/credits` pages using CSS variables only, Michroma/Geist/Geist Mono typography, and subtle Motion fades under 200ms respecting reduced motion.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Implement `app/how-it-works/page.tsx` (4-step hairline row/stack, "Why you can trust it" box, "Try Ask KŌTAI →" CTA) and `app/credits/page.tsx` (data sources table / mobile cards, "Built with AI" with link to `AI-DEVELOPMENT-LOG.md`, Team Souyoku, disclaimer). Do not touch header, footer, globals.css, home, or `/ask`.
+- Result: Created `components/info/fade-in.tsx`, updated `app/how-it-works/page.tsx` and `app/credits/page.tsx`.
+- Test / verification: `npx eslint app/how-it-works/page.tsx app/credits/page.tsx components/info/fade-in.tsx` passed (0 errors), raw hex grep returned 0 matches, `npm run build` passed (10/10 static routes, TypeScript passed).
+- Issues and fixes: None.
 ### 19:46 · Video hero replaces spine (Harshita, feat/video-hero)
 - Goal: Remove the 3D spine from the home page and replace it with the full-height (100dvh) looping video hero specified in `docs/hero-spec.md`.
 - Tool / model: Antigravity (Gemini)
