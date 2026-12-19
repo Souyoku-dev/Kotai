@@ -14,10 +14,8 @@ import {
 } from "motion/react";
 
 const NAV_LINKS = [
-  { label: "Demo", href: "/demo" },
+  { label: "Ask", href: "/ask" },
   { label: "How it works", href: "/how-it-works" },
-  { label: "Network", href: "/network" },
-  { label: "Mission Control", href: "/agents" },
   { label: "Credits", href: "/credits" },
 ] as const;
 
@@ -386,8 +384,8 @@ export function Header() {
 
           {/* Right: desktop outlined chrome CTA pill */}
           <Link
-            href="/connect"
-            aria-current={pathname === "/connect" ? "page" : undefined}
+            href="/ask"
+            aria-current={pathname === "/ask" ? "page" : undefined}
             onMouseEnter={() => setIsCtaHovered(true)}
             onMouseLeave={() => setIsCtaHovered(false)}
             className="relative z-10 hidden h-10 shrink-0 items-center gap-1.5 rounded-full px-[18px] text-[15px] leading-none font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)] md:inline-flex"
@@ -568,8 +566,8 @@ export function Header() {
                   }
                 >
                   <Link
-                    href="/connect"
-                    aria-current={pathname === "/connect" ? "page" : undefined}
+                    href="/ask"
+                    aria-current={pathname === "/ask" ? "page" : undefined}
                     onClick={() => setMobileOpenPath(null)}
                     className="relative inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-[18px] text-[15px] font-medium transition-colors duration-150 active:bg-[color-mix(in_srgb,var(--starlight)_10%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
                     style={{
