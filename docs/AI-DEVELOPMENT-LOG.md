@@ -140,6 +140,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: Initial `tsc --noEmit` reported stale `.next/types/validator.ts` referencing `app/agents/page.js` from `feat/constellation`; resolved by removing `.next/types` and rebuilding. `public/hero.mp4` is not present yet, so the component uses `https://media.kolpusites.com/earth/earth_compressed.mp4` with a `TODO` comment.
 - Iteration / what we changed after review: None yet.
 
+### 20:28 · Explore page with search, filters and infinite feed (Harshita, feat/explore)
+- Goal: Build `/explore` with debounced search, sort segmented control, 16 filter toggles (desktop sticky rail, tablet chip row, mobile bottom sheet with focus trap), calm hairline item cards, infinite scroll, scroll-driven darkening backdrop, and update the header's `"Start exploring ↗"` links to `/explore`.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Implement `app/explore/page.tsx`, `components/explore/explore-client.tsx`, `lib/mock/explore.ts` (60 sample items, 3 within 24h, `fetchExplore` with 600ms delay), and update only the two `"Start exploring ↗"` hrefs in `components/site/header.tsx`.
+- Result: Created `lib/mock/explore.ts`, `components/explore/explore-client.tsx`, `app/explore/page.tsx`, and updated `components/site/header.tsx` (`href` + `aria-current` for desktop & mobile CTA).
+- Test / verification: `npx eslint app/explore/page.tsx components/explore/explore-client.tsx lib/mock/explore.ts components/site/header.tsx` passed (0 errors), raw hex grep returned 0 matches, `npm run build` passed (11/11 static routes, TypeScript passed).
+- Issues and fixes: Fixed two `react-hooks/set-state-in-effect` ESLint errors in `explore-client.tsx` by deriving `effectiveSort` and running the initial `fetchExplore` call directly inside `useEffect` with a cancellation flag.
+- Iteration / what we changed after review: None yet.
+
 ```
 ### HH:MM · Short title (who, PR #)
 - Goal:
