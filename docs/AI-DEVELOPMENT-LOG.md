@@ -124,6 +124,15 @@ Times are IST (UTC+05:30).
 
 ## Entry template
 
+### 19:46 · Video hero replaces spine (Harshita, feat/video-hero)
+- Goal: Remove the 3D spine from the home page and replace it with the full-height (100dvh) looping video hero specified in `docs/hero-spec.md`.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Remove `SpineSection` and delete unused `spine-section.tsx` and `spine-scene.tsx`; build `components/site/video-hero.tsx` with the exact seam fader (max 0.38 opacity), video playback lifecycle, Motion entrance animations, reduced-motion handling, KŌTAI copy, CSS variables only, fallback Earth video with TODO, keeping existing header and footer untouched.
+- Result: Created `components/site/video-hero.tsx`, updated `app/page.tsx` to render `<VideoHero />`, and deleted `components/site/spine-section.tsx` and `components/site/spine-scene.tsx`.
+- Test / verification: `npx eslint app/page.tsx components/site/video-hero.tsx` passed (0 errors). Cleared stale `.next/types` from the prior branch; `npm run build` passed (9/9 static routes, TypeScript passed). Seam fader formula caps opacity strictly at `0.38` (`SEAM_MAX_OPACITY = 0.38`).
+- Issues and fixes: Initial `tsc --noEmit` reported stale `.next/types/validator.ts` referencing `app/agents/page.js` from `feat/constellation`; resolved by removing `.next/types` and rebuilding. `public/hero.mp4` is not present yet, so the component uses `https://media.kolpusites.com/earth/earth_compressed.mp4` with a `TODO` comment.
+- Iteration / what we changed after review: None yet.
+
 ```
 ### HH:MM · Short title (who, PR #)
 - Goal:
