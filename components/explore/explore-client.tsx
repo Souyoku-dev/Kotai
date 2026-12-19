@@ -26,7 +26,6 @@ import {
 const TYPE_OPTIONS: Array<{ value: ExploreItemType; label: string }> = [
   { value: "article", label: "Articles" },
   { value: "video", label: "Videos" },
-  { value: "paper", label: "Papers" },
   { value: "other", label: "Other" },
 ];
 
@@ -37,7 +36,7 @@ const TIME_OPTIONS: Array<{ value: ExploreTimeRange; label: string }> = [
   { value: "all", label: "All time" },
 ];
 
-const DEFAULT_TYPES: ExploreItemType[] = ["article", "video", "paper", "other"];
+const DEFAULT_TYPES: ExploreItemType[] = ["article", "video", "other"];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function formatDate(iso: string): string {
@@ -84,34 +83,26 @@ export function ExploreClient() {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const requestIdRef = useRef(0);
 
-  // Scroll darkness backdrop
+  // Scroll darkness backdrop (capped at 0.55 opacity, placed below space-sky -z-10)
   const { scrollYProgress } = useScroll();
-  const smoothBackdrop = useTransform(
+  const smoothOpacity = useTransform(
     scrollYProgress,
     [0, 0.15, 0.45, 0.8, 1],
-    [
-      "color-mix(in srgb, var(--violet-dusk) 25%, var(--ink))",
-      "color-mix(in srgb, var(--dusk-blue) 18%, var(--ink))",
-      "color-mix(in srgb, var(--space) 28%, var(--ink))",
-      "color-mix(in srgb, var(--ink) 95%, transparent)",
-      "color-mix(in srgb, var(--ink) 95%, transparent)",
-    ],
+    [0.12, 0.28, 0.42, 0.55, 0.55],
   );
-  const [stepBackdrop, setStepBackdrop] = useState(
-    "color-mix(in srgb, var(--violet-dusk) 25%, var(--ink))",
-  );
+  const [stepOpacity, setStepOpacity] = useState(0.12);
 
   useEffect(() => {
     if (!shouldReduceMotion) return;
     return scrollYProgress.on("change", (latest) => {
       if (latest < 0.15) {
-        setStepBackdrop("color-mix(in srgb, var(--violet-dusk) 25%, var(--ink))");
+        setStepOpacity(0.12);
       } else if (latest < 0.45) {
-        setStepBackdrop("color-mix(in srgb, var(--dusk-blue) 18%, var(--ink))");
+        setStepOpacity(0.28);
       } else if (latest < 0.8) {
-        setStepBackdrop("color-mix(in srgb, var(--space) 28%, var(--ink))");
+        setStepOpacity(0.42);
       } else {
-        setStepBackdrop("color-mix(in srgb, var(--ink) 95%, transparent)");
+        setStepOpacity(0.55);
       }
     });
   }, [scrollYProgress, shouldReduceMotion]);
@@ -393,12 +384,13 @@ export function ExploreClient() {
 
   return (
     <div className="relative min-h-screen">
-      {/* Scroll darkness backdrop above space-sky and below content */}
+      {/* Scroll darkness backdrop BELOW space-sky (-z-10) so stars remain visible */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0"
+        className="pointer-events-none fixed inset-0 -z-20"
         style={{
-          backgroundColor: shouldReduceMotion ? stepBackdrop : smoothBackdrop,
+          backgroundColor: "var(--ink)",
+          opacity: shouldReduceMotion ? stepOpacity : smoothOpacity,
         }}
       />
 
@@ -412,7 +404,7 @@ export function ExploreClient() {
             START EXPLORING
           </h1>
           <p className="mt-3 font-sans text-base text-[color-mix(in_srgb,var(--starlight)_70%,transparent)]">
-            Articles, videos and papers from across space, newest first.
+            Articles, videos and reports from across space, newest first.
           </p>
           <p className="mt-2 font-mono text-[11px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_55%,transparent)]">
             SAMPLE FEED · live sources connect next
@@ -498,7 +490,7 @@ export function ExploreClient() {
         </div>
 
         {/* Main grid */}
-        <div className="mx-auto mt-8 grid max-w-[1008px] grid-cols-1 gap-12 lg:mt-10 lg:grid-cols-[240px_minmax(0,720px)]">
+        <div className="mx-auto mt-8 grid max-w-[1024px] grid-cols-1 gap-16 lg:mt-10 lg:grid-cols-[240px_minmax(0,720px)]">
           {/* Desktop sticky filter rail */}
           <aside
             aria-label="Filters"
@@ -604,7 +596,7 @@ export function ExploreClient() {
             </div>
 
             {/* Results list */}
-            <div className="mt-4">
+            <div className="mt-6">
               {loading ? (
                 <div aria-busy="true" className="divide-y divide-[color-mix(in_srgb,var(--starlight)_10%,transparent)]">
                   {[0, 1, 2].map((i) => (
@@ -651,7 +643,7 @@ export function ExploreClient() {
                   </div>
                 </div>
               ) : (
-                <div className="divide-y divide-[color-mix(in_srgb,var(--starlight)_10%,transparent)] border-t border-[color-mix(in_srgb,var(--starlight)_10%,transparent)]">
+                <div className="divide-y divide-[color-mix(in_srgb,var(--starlight)_8%,transparent)] border-t border-[color-mix(in_srgb,var(--starlight)_8%,transparent)]">
                   {items.map((item) => {
                     const fresh = isNewItem(item.date);
                     return (
@@ -666,7 +658,7 @@ export function ExploreClient() {
                         onClick={() =>
                           window.open(item.url, "_blank", "noopener,noreferrer")
                         }
-                        className={`group relative cursor-pointer py-5 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--starlight)_4%,transparent)] focus-within:bg-[color-mix(in_srgb,var(--starlight)_4%,transparent)] motion-reduce:transition-none ${
+                        className={`group relative cursor-pointer py-8 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--starlight)_4%,transparent)] focus-within:bg-[color-mix(in_srgb,var(--starlight)_4%,transparent)] motion-reduce:transition-none ${
                           fresh ? "pl-4" : ""
                         }`}
                       >
@@ -686,13 +678,13 @@ export function ExploreClient() {
                             </span>
                           )}
                         </div>
-                        <h2 className="mt-1.5 line-clamp-2 font-sans text-[18px] leading-[1.35] font-medium text-[var(--starlight)] normal-case tracking-normal underline-offset-4 group-hover:underline group-focus-within:underline">
+                        <h2 className="mt-2 line-clamp-2 font-sans text-[18px] leading-[1.35] font-medium text-[var(--starlight)] normal-case tracking-normal underline-offset-4 group-hover:underline group-focus-within:underline">
                           {item.title}
                         </h2>
-                        <p className="mt-1 font-mono text-[12px] tracking-[0.06em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
+                        <p className="mt-1.5 font-mono text-[12px] tracking-[0.06em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
                           {item.source} · {formatDate(item.date)}
                         </p>
-                        <p className="mt-2 hidden truncate font-sans text-[15px] text-[color-mix(in_srgb,var(--starlight)_75%,transparent)] md:block">
+                        <p className="mt-2.5 hidden truncate font-sans text-[15px] text-[color-mix(in_srgb,var(--starlight)_75%,transparent)] md:block">
                           {item.description}
                         </p>
                         <a
@@ -700,7 +692,7 @@ export function ExploreClient() {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="mt-2.5 inline-flex items-center gap-1 font-sans text-[14px] text-[var(--twilight-lilac)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)]"
+                          className="mt-3.5 inline-flex items-center gap-1 font-sans text-[14px] text-[var(--twilight-lilac)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)]"
                         >
                           <span>Open source</span>
                           <span
