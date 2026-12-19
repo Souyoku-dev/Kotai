@@ -20,3 +20,4 @@ Every collected item, logged when added. Copy the matching line into the hackath
 | Spine model (each vertebra separately) | public/models/spine.glb | https://www.cgtrader.com/free-3d-models/science/medical/spine-model-with-each-vertebra-separately | Royalty Free (no AI), by terekhin | 2026-12-18 |
 | @react-three/postprocessing | lab | https://github.com/pmndrs/react-postprocessing | MIT | 2026-12-19 |
 | postprocessing | lab | https://github.com/pmndrs/postprocessing | Zlib | 2026-12-19 |
+| Chroma Blur Transition | components/smoothui | https://smoothui.dev/docs/components/chroma-blur-transition | MIT | 2026-12-18 |
