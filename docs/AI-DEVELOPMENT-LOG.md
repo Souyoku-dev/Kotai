@@ -86,6 +86,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: Initial `mv` failed because `~/Downloads/AI-DEVELOPMENT-LOG.md` was not yet present; paused before committing, then moved and logged once placed in `~/Downloads/`.
 - Iteration / what we changed after review: None yet (PR pending human review).
 
+### 15:02 · Deep space theme: purple nebula sky, starfield, shooting stars, Michroma headings (Trishanth, feat/deep-space)
+- Goal: Restyle the site from bright dusk to near-black deep space with drifting purple-led nebula clouds, twinkling starfield, shooting stars, rare warm meteors, white text everywhere, Michroma display headings, and a "Mission Control" nav link to `/agents`.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Branch `feat/deep-space` (leaving `plates-wip` stash and `feat/nebula-plants` untouched); update `app/globals.css`, add `components/site/space-sky.tsx` mounted in `app/layout.tsx`, load `Michroma` as `--font-display`, switch footer rows back to `--starlight`, add `"Mission Control"` (`/agents`) to `header.tsx`, match `spine-scene.tsx` backdrop to the deep-space gradient, verify contrast ratios, build, screenshot, log, commit, push, and open a PR.
+- Result: Built Canvas 2D `SpaceSky` (4 drifting soft nebula clouds led by `--violet-dusk`, 3-layer starfield with twinkle + scroll parallax, shooting stars every 6–12s, rare warm meteors every 30–45s, pauses when tab hidden, static under `prefers-reduced-motion`). Updated base sky, `Michroma` headings, footer `--starlight`, navbar `"Mission Control"` link, and `spine-scene.tsx` backdrop + deep purple-black environment base.
+- Test / verification: `npm run build` passed (`9/9` static pages). Contrast ratios verified: `8.02:1`–`17.39:1` across sky/nebula and `11.36:1`–`18.18:1` on translucent navbar glass. Captured `1440×900` screenshots (top, mid-spine, footer, `/agents`). Zero JS console errors (expected 404 on `/agents` placeholder since the route lives on another branch).
+- Issues and fixes: Warm nebula core rendered with a slightly darker centre (`0.65×` vs `1.0×` ring alpha) spotted in the `/agents` screenshot; brightened core gradient stop to `1.15×` so it glows outward naturally.
+- Iteration / what we changed after review: None yet (PR pending human review).
+
 ## Entry template
 
 ```
