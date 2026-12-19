@@ -1,6 +1,6 @@
 # KŌTAI
 
-Product details coming soon, built for ATLAS Hackathon 2026: Prompt to Product.
+An AI multi-agent explorer for climate and space data (NASA, ISRO, NOAA and more): clear charts, explanations and every number verified.
 
 ## Team Souyoku
 - Trishanth N
