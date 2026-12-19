@@ -365,7 +365,7 @@ const ChromaBlurTransition = ({
   return (
     <div
       className={cn(
-        "relative isolate overflow-hidden rounded-2xl bg-background text-foreground",
+        "relative isolate overflow-clip rounded-2xl bg-background text-foreground",
         className
       )}
       data-transitioning={isActive ? "true" : "false"}
