@@ -4,11 +4,9 @@ import Link from "next/link";
 import { DotWordmark } from "@/components/site/dot-wordmark";
 
 const COLUMN_ONE = [
-  { label: "Demo", href: "/demo" },
+  { label: "Ask", href: "/ask" },
   { label: "How it works", href: "/how-it-works" },
-  { label: "Network", href: "/network" },
   { label: "Credits", href: "/credits" },
-  { label: "Connect", href: "/connect" },
 ];
 
 const COLUMN_TWO = [
