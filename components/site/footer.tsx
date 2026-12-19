@@ -32,9 +32,11 @@ export function Footer() {
     >
       {/* Top centred line */}
       <p
-        className="text-center text-xs font-medium tracking-[0.2em] uppercase"
+        className="text-center text-xs font-medium uppercase"
         style={{
           color: "var(--starlight)",
+          fontFamily: "var(--font-display), var(--font-geist-sans), sans-serif",
+          letterSpacing: "0.08em",
         }}
       >
         From your city to the cosmos.
@@ -45,10 +47,10 @@ export function Footer() {
         <DotWordmark />
       </div>
 
-      {/* Bottom area (sits over lighter horizon glow: --ink passes >= 5.35:1) */}
+      {/* Bottom area */}
       <div
         className="flex flex-col gap-10 max-md:gap-8"
-        style={{ color: "var(--ink)" }}
+        style={{ color: "var(--starlight)" }}
       >
         <div className="flex items-end justify-between gap-12 max-md:flex-col max-md:items-start max-md:gap-8">
           {/* Left: 2x2 gooey logo mark + vertical divider + two-line tagline */}
@@ -78,10 +80,10 @@ export function Footer() {
                 </filter>
               </defs>
               <g filter="url(#goo-mark)" aria-hidden="true">
-                <circle cx="10" cy="10" r="6.2" fill="var(--ink)" />
-                <circle cx="22" cy="10" r="6.2" fill="var(--ink)" />
-                <circle cx="10" cy="22" r="6.2" fill="var(--ink)" />
-                <circle cx="22" cy="22" r="6.2" fill="var(--ink)" />
+                <circle cx="10" cy="10" r="6.2" fill="var(--starlight)" />
+                <circle cx="22" cy="10" r="6.2" fill="var(--starlight)" />
+                <circle cx="10" cy="22" r="6.2" fill="var(--starlight)" />
+                <circle cx="22" cy="22" r="6.2" fill="var(--starlight)" />
               </g>
             </svg>
 
@@ -90,7 +92,7 @@ export function Footer() {
               className="h-9 w-px"
               style={{
                 backgroundColor:
-                  "color-mix(in srgb, var(--ink) 25%, transparent)",
+                  "color-mix(in srgb, var(--starlight) 30%, transparent)",
               }}
             />
 
@@ -111,7 +113,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-block py-0.5 text-sm opacity-90 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+                    className="inline-block py-0.5 text-sm opacity-90 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
                   >
                     {item.label}
                   </Link>
@@ -127,7 +129,7 @@ export function Footer() {
                       href={item.href}
                       target={item.external ? "_blank" : undefined}
                       rel={item.external ? "noopener noreferrer" : undefined}
-                      className="inline-block py-0.5 text-sm opacity-90 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+                      className="inline-block py-0.5 text-sm opacity-90 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
                     >
                       {item.label}
                     </a>
@@ -146,7 +148,7 @@ export function Footer() {
         <div
           className="flex flex-col gap-1 text-xs leading-relaxed"
           style={{
-            color: "var(--ink)",
+            color: "var(--starlight)",
           }}
         >
           <p>

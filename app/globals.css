@@ -67,7 +67,7 @@
   --last-light: #FF9B5E;
   --ink: #111111;
 
-  --background: color-mix(in srgb, var(--dusk-blue) 55%, var(--ink));
+  --background: color-mix(in srgb, var(--ink) 85%, var(--dusk-blue));
   --foreground: var(--starlight);
   --card-foreground: var(--starlight);
   --popover: var(--card);
@@ -105,25 +105,21 @@
     @apply border-border outline-ring/50;
   }
   body {
-    background-color: color-mix(in srgb, var(--dusk-blue) 55%, var(--ink));
-    background-image:
-      radial-gradient(55% 45% at 82% 18%, color-mix(in srgb, var(--twilight-lilac) 18%, transparent) 0%, transparent 72%),
-      linear-gradient(
-        180deg,
-        transparent 0%,
-        transparent 72%,
-        color-mix(in srgb, var(--horizon-pink) 42%, transparent) 88%,
-        color-mix(in srgb, var(--last-light) 45%, transparent) 100%
-      ),
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--dusk-blue) 55%, var(--ink)) 0%,
-        var(--dusk-blue) 36%,
-        color-mix(in srgb, var(--violet-dusk) 70%, var(--dusk-blue)) 72%,
-        color-mix(in srgb, var(--violet-dusk) 70%, var(--dusk-blue)) 100%
-      );
+    background-color: color-mix(in srgb, var(--ink) 85%, var(--dusk-blue));
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ink) 85%, var(--dusk-blue)) 0%,
+      color-mix(in srgb, var(--ink) 75%, var(--violet-dusk)) 52%,
+      color-mix(in srgb, var(--ink) 65%, var(--violet-dusk)) 100%
+    );
     background-attachment: fixed;
     color: var(--starlight);
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display), var(--font-geist-sans), sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
   html {
     @apply font-sans;

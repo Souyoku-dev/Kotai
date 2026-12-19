@@ -184,37 +184,30 @@ const DUSK_BG_FRAGMENT = /* glsl */ `
     vec3 sLast = linearToSrgb(uLastLight);
     vec3 sInk = linearToSrgb(uInk);
 
-    // Base vertical dusk gradient
-    vec3 sTop = mix(sInk, sBlue, 0.55);
-    vec3 sMid = mix(sBlue, sViolet, 0.70);
+    // Base vertical deep-space gradient (exact match to globals.css body)
+    vec3 sTop = mix(sBlue, sInk, 0.85);
+    vec3 sMid = mix(sViolet, sInk, 0.75);
+    vec3 sBot = mix(sViolet, sInk, 0.65);
 
     vec3 col = sTop;
-    if (screenY < 0.36) {
-      col = mix(sTop, sBlue, clamp(screenY / 0.36, 0.0, 1.0));
-    } else if (screenY < 0.72) {
-      col = mix(sBlue, sMid, (screenY - 0.36) / (0.72 - 0.36));
+    if (screenY < 0.52) {
+      col = mix(sTop, sMid, clamp(screenY / 0.52, 0.0, 1.0));
     } else {
-      col = sMid;
+      col = mix(sMid, sBot, clamp((screenY - 0.52) / (1.0 - 0.52), 0.0, 1.0));
     }
 
-    // Soft bottom horizon glow: --horizon-pink 42% -> --last-light 45%
-    if (screenY > 0.72) {
-      if (screenY < 0.88) {
-        float t = (screenY - 0.72) / (0.88 - 0.72);
-        col = mix(col, sPink, t * 0.42);
-      } else {
-        float t = clamp((screenY - 0.88) / (1.0 - 0.88), 0.0, 1.0);
-        vec3 glowCol = mix(sPink, sLast, t);
-        float glowAlpha = mix(0.42, 0.45, t);
-        col = mix(col, glowCol, glowAlpha);
-      }
-    }
+    // Subtle matching purple nebula wisp so the spine melts seamlessly over SpaceSky
+    vec2 d1 = vec2((screenX - 0.38) / 0.48, (screenY - 0.42) / 0.36);
+    float w1 = (1.0 - clamp(length(d1), 0.0, 1.0));
+    col = mix(col, sViolet, w1 * w1 * 0.22);
 
-    // Faint upper-right radial --twilight-lilac haze (55% 45% at 82% 18%, 18% -> transparent 72%)
-    vec2 d = vec2((screenX - 0.82) / 0.55, (screenY - 0.18) / 0.45);
-    float dist = length(d);
-    float haze = (1.0 - clamp(dist / 0.72, 0.0, 1.0)) * 0.18;
-    col = mix(col, sLilac, haze);
+    vec2 d2 = vec2((screenX - 0.72) / 0.38, (screenY - 0.32) / 0.30);
+    float w2 = (1.0 - clamp(length(d2), 0.0, 1.0));
+    col = mix(col, sLilac, w2 * w2 * 0.14);
+
+    vec2 d3 = vec2((screenX - 0.62) / 0.22, (screenY - 0.62) / 0.18);
+    float w3 = (1.0 - clamp(length(d3), 0.0, 1.0));
+    col = mix(col, mix(sPink, sLast, 0.35), w3 * w3 * 0.12);
 
     gl_FragColor = vec4(srgbToLinear(col), 1.0);
   }
@@ -549,9 +542,9 @@ export default function SpineScene({
   const caOffset = useMemo(() => new THREE.Vector2(0, 0), []);
 
   const envBgColor = useMemo(() => {
-    // Dusk environment base: --dusk-blue mixed 50% with --ink
-    return new THREE.Color(colors.duskBlue).lerp(new THREE.Color(colors.ink), 0.5);
-  }, [colors.duskBlue, colors.ink]);
+    // Deep space environment base: --ink mixed with --violet-dusk
+    return new THREE.Color(colors.ink).lerp(new THREE.Color(colors.violetDusk), 0.35);
+  }, [colors.ink, colors.violetDusk]);
 
   return (
     <Canvas
