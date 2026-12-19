@@ -158,6 +158,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: Caught and updated the subtitle text from `"papers"` to `"reports"`.
 - Iteration / what we changed after review: Applied all 4 review items above.
 
+### 20:52 · Explore: wider layout, bigger type, fits laptop screens (Harshita, PR #16)
+- Goal: Widen `/explore` so filters sit on the far left, scale up typography for legibility, and tighten vertical rhythm so the whole filter rail and multiple rows fit comfortably on 1366×768 and 1440×900 laptops.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Layout-only update to `components/explore/explore-client.tsx` on `feat/explore` (PR #16).
+- Result: Widened container to `max-w-[1360px]` (`px-5 md:px-6 lg:px-12`), aligned header block with left rail edge, switched grid to `260px` rail + `1fr` list with `72px` gap (description capped at `max-w-[900px]`), made rail sticky at `top-[104px]` with its own overflow scroll if taller than viewport, bumped typography (title `clamp(32px,3.2vw,48px)`, subtitle `18px`, row title `21px`, description `16px`, meta/chips/sort `13px`, action `15px`), and tuned row padding (`24px 0`) and spacing (`6 / 4 / 8 / 10px`).
+- Test / verification: `npm run build` passed (11/11 static routes, TypeScript passed).
+- Issues and fixes: None.
+- Iteration / what we changed after review: Applied wider layout, larger type scale, and laptop-fit spacing.
+
 ```
 ### HH:MM · Short title (who, PR #)
 - Goal:

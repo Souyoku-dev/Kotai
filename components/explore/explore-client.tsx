@@ -284,7 +284,7 @@ export function ExploreClient() {
   const renderFilterSections = (layout: "rail" | "sheet") => (
     <div className={layout === "rail" ? "space-y-7" : "space-y-6"}>
       <div>
-        <p className="mb-3 font-mono text-[11px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
+        <p className="mb-3 font-mono text-[12px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
           TYPE
         </p>
         <div className="flex flex-wrap gap-2">
@@ -296,7 +296,7 @@ export function ExploreClient() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleType(opt.value)}
-                className={`inline-flex h-8 items-center rounded-full border px-3 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none ${
+                className={`inline-flex h-9 items-center rounded-full border px-4 font-mono text-[13px] tracking-[0.04em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none ${
                   active
                     ? "border-[var(--twilight-lilac)] bg-[color-mix(in_srgb,var(--twilight-lilac)_15%,transparent)] text-[var(--starlight)]"
                     : "border-[color-mix(in_srgb,var(--starlight)_20%,transparent)] text-[color-mix(in_srgb,var(--starlight)_75%,transparent)] hover:border-[color-mix(in_srgb,var(--starlight)_40%,transparent)]"
@@ -310,7 +310,7 @@ export function ExploreClient() {
       </div>
 
       <div>
-        <p className="mb-3 font-mono text-[11px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
+        <p className="mb-3 font-mono text-[12px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
           TIME
         </p>
         <div
@@ -327,7 +327,7 @@ export function ExploreClient() {
                 role="radio"
                 aria-checked={active}
                 onClick={() => setRange(opt.value)}
-                className={`inline-flex h-8 items-center rounded-full border px-3 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none ${
+                className={`inline-flex h-9 items-center rounded-full border px-4 font-mono text-[13px] tracking-[0.04em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none ${
                   active
                     ? "border-[var(--twilight-lilac)] bg-[color-mix(in_srgb,var(--twilight-lilac)_15%,transparent)] text-[var(--starlight)]"
                     : "border-[color-mix(in_srgb,var(--starlight)_20%,transparent)] text-[color-mix(in_srgb,var(--starlight)_75%,transparent)] hover:border-[color-mix(in_srgb,var(--starlight)_40%,transparent)]"
@@ -341,7 +341,7 @@ export function ExploreClient() {
       </div>
 
       <div>
-        <p className="mb-3 font-mono text-[11px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
+        <p className="mb-3 font-mono text-[12px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
           TOPICS
         </p>
         <div className="flex flex-wrap gap-2">
@@ -353,7 +353,7 @@ export function ExploreClient() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleTopic(topic)}
-                className={`inline-flex h-8 items-center rounded-full border px-3 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none ${
+                className={`inline-flex h-9 items-center rounded-full border px-4 font-mono text-[13px] tracking-[0.04em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none ${
                   active
                     ? "border-[var(--twilight-lilac)] bg-[color-mix(in_srgb,var(--twilight-lilac)_15%,transparent)] text-[var(--starlight)]"
                     : "border-[color-mix(in_srgb,var(--starlight)_20%,transparent)] text-[color-mix(in_srgb,var(--starlight)_75%,transparent)] hover:border-[color-mix(in_srgb,var(--starlight)_40%,transparent)]"
@@ -370,7 +370,7 @@ export function ExploreClient() {
         <button
           type="button"
           onClick={clearFilters}
-          className="font-mono text-[11px] tracking-[0.08em] uppercase text-[var(--twilight-lilac)] underline underline-offset-4 hover:text-[var(--starlight)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)]"
+          className="font-mono text-[12px] tracking-[0.08em] uppercase text-[var(--twilight-lilac)] underline underline-offset-4 hover:text-[var(--starlight)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)]"
         >
           Clear all
         </button>
@@ -394,19 +394,19 @@ export function ExploreClient() {
         }}
       />
 
-      <main className="relative z-10 mx-auto w-full max-w-[1200px] px-5 pt-[112px] pb-24 md:px-8 lg:px-12">
-        {/* Header block */}
-        <header className="mx-auto max-w-[1008px]">
+      <main className="relative z-10 mx-auto w-full max-w-[1360px] px-5 pt-[104px] pb-24 md:px-6 lg:px-12">
+        {/* Header block aligned with rail left edge */}
+        <header>
           <h1
-            className="text-[clamp(28px,4vw,48px)] leading-none font-normal tracking-[0.08em] uppercase text-[var(--starlight)]"
+            className="text-[clamp(32px,3.2vw,48px)] leading-none font-normal tracking-[0.08em] uppercase text-[var(--starlight)]"
             style={{ fontFamily: "var(--font-display), sans-serif" }}
           >
             START EXPLORING
           </h1>
-          <p className="mt-3 font-sans text-base text-[color-mix(in_srgb,var(--starlight)_70%,transparent)]">
+          <p className="mt-3 font-sans text-[18px] text-[color-mix(in_srgb,var(--starlight)_70%,transparent)]">
             Articles, videos and reports from across space, newest first.
           </p>
-          <p className="mt-2 font-mono text-[11px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_55%,transparent)]">
+          <p className="mt-2 font-mono text-[12px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_55%,transparent)]">
             SAMPLE FEED · live sources connect next
           </p>
         </header>
@@ -490,11 +490,11 @@ export function ExploreClient() {
         </div>
 
         {/* Main grid */}
-        <div className="mx-auto mt-8 grid max-w-[1024px] grid-cols-1 gap-16 lg:mt-10 lg:grid-cols-[240px_minmax(0,720px)]">
+        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-[72px]">
           {/* Desktop sticky filter rail */}
           <aside
             aria-label="Filters"
-            className="hidden self-start lg:sticky lg:top-[112px] lg:block"
+            className="hidden self-start lg:sticky lg:top-[104px] lg:block lg:max-h-[calc(100dvh-120px)] lg:overflow-y-auto lg:pr-1"
           >
             {renderFilterSections("rail")}
           </aside>
@@ -524,7 +524,7 @@ export function ExploreClient() {
                   value={rawQuery}
                   onChange={(e) => setRawQuery(e.target.value)}
                   placeholder="Search space content…"
-                  className="h-12 w-full rounded-[12px] border border-[color-mix(in_srgb,var(--starlight)_15%,transparent)] bg-[color-mix(in_srgb,var(--starlight)_4%,transparent)] pr-10 pl-11 font-sans text-base text-[var(--starlight)] placeholder:text-[color-mix(in_srgb,var(--starlight)_48%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--twilight-lilac)]"
+                  className="h-[52px] w-full rounded-[12px] border border-[color-mix(in_srgb,var(--starlight)_15%,transparent)] bg-[color-mix(in_srgb,var(--starlight)_4%,transparent)] pr-10 pl-11 font-sans text-[17px] text-[var(--starlight)] placeholder:text-[color-mix(in_srgb,var(--starlight)_48%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--twilight-lilac)]"
                 />
                 {rawQuery && (
                   <button
@@ -538,11 +538,11 @@ export function ExploreClient() {
                 )}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <div
                   role="group"
                   aria-label="Sort results"
-                  className="inline-flex h-8 items-center rounded-lg border border-[color-mix(in_srgb,var(--starlight)_15%,transparent)] p-0.5"
+                  className="inline-flex h-9 items-center rounded-lg border border-[color-mix(in_srgb,var(--starlight)_15%,transparent)] p-0.5"
                 >
                   {(
                     [
@@ -561,7 +561,7 @@ export function ExploreClient() {
                         disabled={disabled}
                         aria-pressed={active}
                         onClick={() => setSort(opt.value)}
-                        className={`inline-flex h-full items-center rounded-md px-2.5 font-mono text-[12px] tracking-[0.04em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none ${
+                        className={`inline-flex h-full items-center rounded-md px-3 font-mono text-[13px] tracking-[0.04em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none ${
                           disabled
                             ? "cursor-not-allowed text-[color-mix(in_srgb,var(--starlight)_30%,transparent)]"
                             : active
@@ -579,11 +579,11 @@ export function ExploreClient() {
                   <button
                     type="button"
                     onClick={() => setSheetOpen(true)}
-                    className="inline-flex h-8 items-center rounded-full border border-[color-mix(in_srgb,var(--starlight)_20%,transparent)] px-3 font-mono text-[11px] tracking-[0.08em] uppercase text-[var(--starlight)] md:hidden"
+                    className="inline-flex h-9 items-center rounded-full border border-[color-mix(in_srgb,var(--starlight)_20%,transparent)] px-3.5 font-mono text-[12px] tracking-[0.08em] uppercase text-[var(--starlight)] md:hidden"
                   >
                     Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
                   </button>
-                  <span className="font-mono text-[12px] tracking-[0.04em] text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
+                  <span className="font-mono text-[13px] tracking-[0.04em] text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
                     {countLabel}
                   </span>
                 </div>
@@ -596,7 +596,7 @@ export function ExploreClient() {
             </div>
 
             {/* Results list */}
-            <div className="mt-6">
+            <div className="mt-4">
               {loading ? (
                 <div aria-busy="true" className="divide-y divide-[color-mix(in_srgb,var(--starlight)_10%,transparent)]">
                   {[0, 1, 2].map((i) => (
@@ -658,7 +658,7 @@ export function ExploreClient() {
                         onClick={() =>
                           window.open(item.url, "_blank", "noopener,noreferrer")
                         }
-                        className={`group relative cursor-pointer py-8 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--starlight)_4%,transparent)] focus-within:bg-[color-mix(in_srgb,var(--starlight)_4%,transparent)] motion-reduce:transition-none ${
+                        className={`group relative cursor-pointer py-6 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--starlight)_4%,transparent)] focus-within:bg-[color-mix(in_srgb,var(--starlight)_4%,transparent)] motion-reduce:transition-none ${
                           fresh ? "pl-4" : ""
                         }`}
                       >
@@ -668,7 +668,7 @@ export function ExploreClient() {
                             className="absolute inset-y-0 left-0 w-[2px] bg-[var(--twilight-lilac)]"
                           />
                         )}
-                        <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] uppercase">
+                        <div className="flex items-center gap-2 font-mono text-[12px] tracking-[0.08em] uppercase">
                           <span className="text-[color-mix(in_srgb,var(--starlight)_70%,transparent)]">
                             {getTypeLabel(item)}
                           </span>
@@ -678,13 +678,13 @@ export function ExploreClient() {
                             </span>
                           )}
                         </div>
-                        <h2 className="mt-2 line-clamp-2 font-sans text-[18px] leading-[1.35] font-medium text-[var(--starlight)] normal-case tracking-normal underline-offset-4 group-hover:underline group-focus-within:underline">
+                        <h2 className="mt-1.5 line-clamp-2 font-sans text-[21px] leading-[1.35] font-medium text-[var(--starlight)] normal-case tracking-normal underline-offset-4 group-hover:underline group-focus-within:underline">
                           {item.title}
                         </h2>
-                        <p className="mt-1.5 font-mono text-[12px] tracking-[0.06em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
+                        <p className="mt-1 font-mono text-[13px] tracking-[0.06em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
                           {item.source} · {formatDate(item.date)}
                         </p>
-                        <p className="mt-2.5 hidden truncate font-sans text-[15px] text-[color-mix(in_srgb,var(--starlight)_75%,transparent)] md:block">
+                        <p className="mt-2 hidden max-w-[900px] truncate font-sans text-[16px] text-[color-mix(in_srgb,var(--starlight)_75%,transparent)] md:block">
                           {item.description}
                         </p>
                         <a
@@ -692,7 +692,7 @@ export function ExploreClient() {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="mt-3.5 inline-flex items-center gap-1 font-sans text-[14px] text-[var(--twilight-lilac)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)]"
+                          className="mt-2.5 inline-flex items-center gap-1 font-sans text-[15px] text-[var(--twilight-lilac)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)]"
                         >
                           <span>Open source</span>
                           <span
