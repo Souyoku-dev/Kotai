@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { onPreloaded } from "@/components/site/preloader-signal";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -12,6 +13,7 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
  * Explore lightbox and filters, the Ask page's chart tiles) keep their native
  * scroll, and Lenis pauses while a dialog locks the page with
  * body overflow: hidden. Under prefers-reduced-motion Lenis is not started.
+ * It starts only once the preloader has left, so the first frames stay smooth.
  */
 export function SmoothScroll() {
   useEffect(() => {
@@ -51,9 +53,12 @@ export function SmoothScroll() {
       else start();
     };
 
-    apply();
-    mqReduced.addEventListener("change", apply);
+    const cancelWait = onPreloaded(() => {
+      apply();
+      mqReduced.addEventListener("change", apply);
+    });
     return () => {
+      cancelWait();
       mqReduced.removeEventListener("change", apply);
       stop();
     };

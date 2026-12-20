@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { onPreloaded } from "@/components/site/preloader-signal";
 
 const POSTER_SRC = "/bg/sky-poster.jpg";
 const VIDEO_DESKTOP_SRC = "/bg/sky-desktop.mp4";
@@ -64,10 +66,13 @@ function rand(min: number, max: number): number {
  * One fixed space background for every page: a looping sky video, an ink
  * overlay for readability, and a canvas of shooting stars on top.
  * Reduced motion shows the poster only, with no video and no meteors.
+ * The poster is a preloaded image that paints at once; the video sits on top
+ * and fades in only once it is actually playing.
  */
 export function SkyBackground() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [videoReady, setVideoReady] = useState(false);
 
   // Video: pick the source from matchMedia, poster only under reduced motion.
   useEffect(() => {
@@ -85,11 +90,16 @@ export function SkyBackground() {
     };
     video.addEventListener("loadedmetadata", keepRate);
 
+    // Fade the video in over the poster once frames are really playing.
+    const onPlaying = () => setVideoReady(true);
+    video.addEventListener("playing", onPlaying);
+
     const mqMobile = window.matchMedia(MOBILE_QUERY);
     const mqReduced = window.matchMedia(REDUCED_MOTION_QUERY);
 
     const apply = () => {
       if (mqReduced.matches) {
+        setVideoReady(false);
         video.pause();
         if (video.getAttribute("src")) {
           video.removeAttribute("src");
@@ -117,6 +127,7 @@ export function SkyBackground() {
 
     return () => {
       video.removeEventListener("loadedmetadata", keepRate);
+      video.removeEventListener("playing", onPlaying);
       mqMobile.removeEventListener("change", apply);
       mqReduced.removeEventListener("change", apply);
     };
@@ -282,11 +293,15 @@ export function SkyBackground() {
 
     resize();
     window.addEventListener("resize", resize);
-    document.addEventListener("visibilitychange", onVisibility);
-    mqReduced.addEventListener("change", onMotionChange);
-    start();
+    // Meteors wait until the preloader has left.
+    const cancelWait = onPreloaded(() => {
+      document.addEventListener("visibilitychange", onVisibility);
+      mqReduced.addEventListener("change", onMotionChange);
+      start();
+    });
 
     return () => {
+      cancelWait();
       stop();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
@@ -301,16 +316,25 @@ export function SkyBackground() {
     >
       {/* Slight blur, lower saturation and a small scale so the blurred
           edges stay off screen: a calm sky, not a busy photo. */}
+      <Image
+        src={POSTER_SRC}
+        alt=""
+        fill
+        preload
+        sizes="100vw"
+        className="scale-[1.04] object-cover blur-[2px] saturate-[0.65]"
+      />
       <video
         ref={videoRef}
-        poster={POSTER_SRC}
         autoPlay
         muted
         loop
         playsInline
         preload="auto"
         tabIndex={-1}
-        className="absolute inset-0 h-full w-full scale-[1.04] object-cover blur-[2px] saturate-[0.65]"
+        className={`absolute inset-0 h-full w-full scale-[1.04] object-cover blur-[2px] saturate-[0.65] transition-opacity duration-700 ease-out motion-reduce:transition-none ${
+          videoReady ? "opacity-100" : "opacity-0"
+        }`}
       />
       {/* Ink gradient: darker at the top and bottom, lighter in the middle. */}
       <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--sky-overlay-edge)_0%,var(--sky-overlay-mid)_38%,var(--sky-overlay-mid)_62%,var(--sky-overlay-edge)_100%)]" />

@@ -250,3 +250,34 @@
       transparent;
   }
 }
+
+/* Preloader hard cap: even if scripts are slow or fail, the overlay fades
+   out by 1.5 s so the page is never stuck behind it. */
+@keyframes preloader-cap {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.preloader-cap {
+  animation: preloader-cap 0.3s ease-out 1.2s forwards;
+}
+
+@keyframes preloader-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.preloader-mark {
+  animation: preloader-mark-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-mark {
+    animation: none;
+  }
+}
