@@ -12,6 +12,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
+import { CosmicButton } from "@/components/ui/cosmic-button";
 
 const NAV_LINKS = [
   { label: "Ask", href: "/ask" },
@@ -156,9 +157,8 @@ export function Header() {
     NAV_LINKS.find((link) => link.href === pathname)?.href ?? null;
   const highlightedHref = hoveredHref ?? activeHref;
 
-  // Smoked glass opacity: 35% at rest, 50% when scrolled.
-  const glassOpacity = isScrolled ? 50 : 35;
-  const glassBackground = `color-mix(in srgb, var(--ink) ${glassOpacity}%, transparent)`;
+  // Pill background: slightly translucent --ink at 70% with 12px blur.
+  const glassBackground = "color-mix(in srgb, var(--ink) 70%, transparent)";
   const pillShadow =
     "0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent), 0 20px 48px color-mix(in srgb, var(--ink) 25%, transparent), 0 4px 16px color-mix(in srgb, var(--ink) 18%, transparent)";
 
@@ -194,8 +194,8 @@ export function Header() {
           style={
             {
               "--pill-bg": glassBackground,
-              backdropFilter: "blur(22px) saturate(160%)",
-              WebkitBackdropFilter: "blur(22px) saturate(160%)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
               color: "var(--starlight)",
               boxShadow: pillShadow,
             } as CSSProperties
@@ -382,39 +382,18 @@ export function Header() {
             })}
           </nav>
 
-          {/* Right: desktop outlined chrome CTA pill */}
-          <Link
+          {/* Right: desktop cosmic CTA pill */}
+          <CosmicButton
             href="/explore"
-            aria-current={pathname === "/explore" ? "page" : undefined}
-            onMouseEnter={() => setIsCtaHovered(true)}
-            onMouseLeave={() => setIsCtaHovered(false)}
-            className="relative z-10 hidden h-10 shrink-0 items-center gap-1.5 rounded-full px-[18px] text-[15px] leading-none font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)] md:inline-flex"
-            style={{
-              backgroundColor: isCtaHovered
-                ? "color-mix(in srgb, var(--starlight) 10%, transparent)"
-                : "transparent",
-              color: "var(--starlight)",
-            }}
+            variant="primary"
+            ariaCurrent={pathname === "/explore" ? "page" : undefined}
+            className="relative z-10 hidden h-10 shrink-0 md:inline-flex"
           >
-            <ChromeRim className="rounded-full" />
-            <span>Start exploring</span>
-            <span
-              aria-hidden="true"
-              className={
-                prefersReducedMotion
-                  ? "inline-block"
-                  : "inline-block transition-transform duration-150 ease-out"
-              }
-              style={{
-                transform:
-                  !prefersReducedMotion && isCtaHovered
-                    ? "translate(2px, -2px)"
-                    : "translate(0px, 0px)",
-              }}
-            >
+            <span className="text-[15px]">Start exploring</span>
+            <span aria-hidden="true" className="text-[14px]">
               ↗
             </span>
-          </Link>
+          </CosmicButton>
 
           {/* Mobile menu toggle (< 768px): 40px chrome-ring circle with morphing 2-line -> X */}
           <button

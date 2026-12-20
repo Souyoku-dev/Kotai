@@ -29,22 +29,22 @@ export function Footer() {
         color: "var(--starlight)",
       }}
     >
-      {/* Decorative pixel-art cloud backdrop anchored bottom-left, scaled to 112% width to crop bottom-right sparkle */}
+      {/* Decorative full-bleed pixel-art cloud backdrop anchored bottom-left, scaled to crop bottom-right sparkle */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-full min-h-[100vh] overflow-hidden max-md:min-h-0"
         style={{
-          maskImage: "linear-gradient(to bottom, transparent 0%, black 40%)",
+          maskImage: "linear-gradient(to bottom, transparent 0%, black 42%)",
           WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0%, black 40%)",
+            "linear-gradient(to bottom, transparent 0%, black 42%)",
         }}
       >
-        <div className="absolute bottom-0 left-0 h-full w-[112%]">
+        <div className="absolute bottom-0 left-0 h-[112%] w-[114%]">
           <Image
             src="/assets/footer-cloud.png"
             alt=""
             fill
-            sizes="112vw"
+            sizes="114vw"
             className="object-cover object-left-bottom"
             style={{ imageRendering: "pixelated" }}
           />
@@ -53,7 +53,7 @@ export function Footer() {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(to top, color-mix(in srgb, var(--ink) 55%, transparent) 0%, transparent 55%)",
+              "linear-gradient(to top, color-mix(in srgb, var(--ink) 52%, transparent) 0%, transparent 58%)",
           }}
         />
       </div>
