@@ -43,7 +43,13 @@ ${contextLines.length ? `\nContext for text facts (digits removed on purpose; st
 Return ONLY the answer text.`;
 
   const { text, model } = await askLlm(prompt, { json: false });
-  return { answer: text.trim().replace(/^"|"$/g, ""), model };
+  const answer = text
+    .trim()
+    .replace(/^"|"$/g, "")
+    .replace(/\{+\s*(F\d+)\s*\}+/g, "{{$1}}")
+    .replace(/\[\s*(F\d+)\s*\]/g, "{{$1}}")
+    .replace(/(?<!\{)\b(F\d+)\b(?!\})/g, "{{$1}}");
+  return { answer, model };
 }
 
 const FOLLOW_UPS: Record<Topic, string[]> = {

@@ -119,12 +119,13 @@ export async function fetchAsteroids(): Promise<Fact[]> {
   choose(biggest);
 
   const letters = ["A", "B", "C"];
+  const ROLES = ["Closest", "Fastest", "Biggest"];
   picked.forEach((obj, i) => {
     const L = letters[i];
 
     facts.push({
       id: `A-neo-${L}-name`,
-      label: `Asteroid ${L} name`,
+      label: `${ROLES[i]} asteroid name`,
       value: String(obj.name ?? "Unnamed object"),
       source: "NASA NeoWs",
       url: PUBLIC_URL,
@@ -135,7 +136,7 @@ export async function fetchAsteroids(): Promise<Fact[]> {
     if (miss != null) {
       facts.push({
         id: `A-neo-${L}-miss`,
-        label: `Asteroid ${L} miss distance`,
+        label: `${ROLES[i]} asteroid miss distance`,
         value: fmt.format(Number(miss.toFixed(0))),
         unit: "km",
         source: "NASA NeoWs",
@@ -148,7 +149,7 @@ export async function fetchAsteroids(): Promise<Fact[]> {
     if (vel != null) {
       facts.push({
         id: `A-neo-${L}-vel`,
-        label: `Asteroid ${L} relative velocity`,
+        label: `${ROLES[i]} asteroid relative velocity`,
         value: fmt.format(Number(vel.toFixed(0))),
         unit: "km/h",
         source: "NASA NeoWs",
@@ -162,7 +163,7 @@ export async function fetchAsteroids(): Promise<Fact[]> {
     if (dMin != null && dMax != null) {
       facts.push({
         id: `A-neo-${L}-diam`,
-        label: `Asteroid ${L} diameter range`,
+        label: `${ROLES[i]} asteroid diameter range`,
         value: `${fmt.format(Number(Number(dMin).toFixed(0)))}–${fmt.format(Number(Number(dMax).toFixed(0)))}`,
         unit: "m",
         source: "NASA NeoWs",
@@ -173,7 +174,7 @@ export async function fetchAsteroids(): Promise<Fact[]> {
 
     facts.push({
       id: `A-neo-${L}-haz`,
-      label: `Asteroid ${L} potentially hazardous`,
+      label: `${ROLES[i]} asteroid potentially hazardous`,
       value: obj?.is_potentially_hazardous_asteroid ? "Yes" : "No",
       source: "NASA NeoWs",
       url: PUBLIC_URL,
