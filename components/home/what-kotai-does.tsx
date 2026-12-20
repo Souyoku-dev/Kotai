@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BODY, GLASS_CARD, HomeSection } from "./home-section";
+import { BODY, FEATURE_CARD, HomeSection, RevealLi, RevealList } from "./home-section";
 
 const ICON_PROPS = {
   width: 28,
@@ -65,18 +65,23 @@ const ITEMS: { title: string; body: string; icon: ReactNode }[] = [
 
 export function WhatKotaiDoes() {
   return (
-    <HomeSection id="what-kotai-does" title="What KŌTAI does">
-      <ul className="mt-12 grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-md:mt-8 max-md:grid-cols-1 max-md:gap-4">
+    <HomeSection
+      id="what-kotai-does"
+      eyebrow="What it does"
+      title="What KŌTAI does"
+      subtext="Plain questions in, checked answers out, with the live data drawn as charts."
+    >
+      <RevealList className="mt-12 grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-md:mt-8 max-md:grid-cols-1 max-md:gap-4">
         {ITEMS.map((item) => (
-          <li key={item.title} className={`${GLASS_CARD} flex flex-col gap-5 p-8 max-md:p-6`}>
+          <RevealLi key={item.title} className={`${FEATURE_CARD} flex flex-col gap-5 p-8 max-md:p-6`}>
             <span className="text-[var(--twilight-lilac)]">{item.icon}</span>
             <h3 className="text-[18px] leading-snug font-normal tracking-[0.06em] text-[var(--starlight)] uppercase">
               {item.title}
             </h3>
             <p className={BODY}>{item.body}</p>
-          </li>
+          </RevealLi>
         ))}
-      </ul>
+      </RevealList>
     </HomeSection>
   );
 }
