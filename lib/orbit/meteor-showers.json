@@ -1,0 +1,21 @@
+{
+  "source": "International Meteor Organization, 2026 Meteor Shower Calendar (Table 5: working list of visual meteor showers)",
+  "sourceUrl": "https://www.imo.net/files/meteor-shower/cal2026.pdf",
+  "parentSource": "IAU Meteor Data Center and published parent-body associations",
+  "parentSourceUrl": "https://www.ta3.sk/IAUC22DB/MDC2022/",
+  "showers": [
+    { "code": "QUA", "name": "Quadrantids", "activity": { "start": "12-28", "end": "01-12" }, "peakSolarLongitude": 283.15, "radiantRaDeg": 230, "radiantDecDeg": 49, "velocityKms": 41, "zhr": 80, "parent": "2003 EH1", "parentName": "(196256) 2003 EH1" },
+    { "code": "LYR", "name": "April Lyrids", "activity": { "start": "04-14", "end": "04-30" }, "peakSolarLongitude": 32.32, "radiantRaDeg": 271, "radiantDecDeg": 34, "velocityKms": 49, "zhr": 18, "parent": "C/1861 G1", "parentName": "C/1861 G1 (Thatcher)" },
+    { "code": "ETA", "name": "Eta Aquariids", "activity": { "start": "04-19", "end": "05-28" }, "peakSolarLongitude": 45.5, "radiantRaDeg": 338, "radiantDecDeg": -1, "velocityKms": 66, "zhr": 50, "parent": "1P", "parentName": "1P/Halley" },
+    { "code": "SDA", "name": "Southern Delta Aquariids", "activity": { "start": "07-12", "end": "08-23" }, "peakSolarLongitude": 128, "radiantRaDeg": 340, "radiantDecDeg": -16, "velocityKms": 41, "zhr": 25, "parent": null, "parentName": null },
+    { "code": "CAP", "name": "Alpha Capricornids", "activity": { "start": "07-03", "end": "08-15" }, "peakSolarLongitude": 128, "radiantRaDeg": 307, "radiantDecDeg": -10, "velocityKms": 23, "zhr": 5, "parent": "169P", "parentName": "169P/NEAT" },
+    { "code": "PER", "name": "Perseids", "activity": { "start": "07-17", "end": "08-24" }, "peakSolarLongitude": 140.0, "radiantRaDeg": 48, "radiantDecDeg": 58, "velocityKms": 59, "zhr": 100, "parent": "109P", "parentName": "109P/Swift-Tuttle" },
+    { "code": "DRA", "name": "October Draconids", "activity": { "start": "10-06", "end": "10-10" }, "peakSolarLongitude": 195.4, "radiantRaDeg": 262, "radiantDecDeg": 54, "velocityKms": 20, "zhr": 5, "parent": "21P", "parentName": "21P/Giacobini-Zinner" },
+    { "code": "ORI", "name": "Orionids", "activity": { "start": "10-02", "end": "11-07" }, "peakSolarLongitude": 208, "radiantRaDeg": 95, "radiantDecDeg": 16, "velocityKms": 66, "zhr": 20, "parent": "1P", "parentName": "1P/Halley" },
+    { "code": "STA", "name": "Southern Taurids", "activity": { "start": "09-20", "end": "11-20" }, "peakSolarLongitude": 223, "radiantRaDeg": 52, "radiantDecDeg": 15, "velocityKms": 27, "zhr": 7, "parent": "2P", "parentName": "2P/Encke" },
+    { "code": "NTA", "name": "Northern Taurids", "activity": { "start": "10-20", "end": "12-10" }, "peakSolarLongitude": 230, "radiantRaDeg": 58, "radiantDecDeg": 22, "velocityKms": 29, "zhr": 5, "parent": "2P", "parentName": "2P/Encke" },
+    { "code": "LEO", "name": "Leonids", "activity": { "start": "11-06", "end": "11-30" }, "peakSolarLongitude": 235.27, "radiantRaDeg": 152, "radiantDecDeg": 22, "velocityKms": 71, "zhr": 15, "parent": "55P", "parentName": "55P/Tempel-Tuttle" },
+    { "code": "GEM", "name": "Geminids", "activity": { "start": "12-04", "end": "12-20" }, "peakSolarLongitude": 262.2, "radiantRaDeg": 112, "radiantDecDeg": 33, "velocityKms": 35, "zhr": 150, "parent": "3200", "parentName": "(3200) Phaethon" },
+    { "code": "URS", "name": "Ursids", "activity": { "start": "12-17", "end": "12-26" }, "peakSolarLongitude": 270.7, "radiantRaDeg": 217, "radiantDecDeg": 76, "velocityKms": 33, "zhr": 10, "parent": "8P", "parentName": "8P/Tuttle" }
+  ]
+}
