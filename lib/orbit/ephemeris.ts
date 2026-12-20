@@ -109,3 +109,44 @@ export function magnitude(body: PlanetName | "Moon" | "Sun", date: Date): number
 }
 
 export const MOON_SIDEREAL_DAYS = 27.321_661;
+
+export const GALILEAN = ["Io", "Europa", "Ganymede", "Callisto"] as const;
+export type GalileanName = (typeof GALILEAN)[number];
+/** Mean radius km and orbital period days (NASA planetary fact sheets). */
+export const GALILEAN_FACTS: Record<GalileanName, { radiusKm: number; periodDays: number }> = {
+  Io: { radiusKm: 1821.6, periodDays: 1.769 },
+  Europa: { radiusKm: 1560.8, periodDays: 3.551 },
+  Ganymede: { radiusKm: 2634.1, periodDays: 7.155 },
+  Callisto: { radiusKm: 2410.3, periodDays: 16.689 },
+};
+
+/** Jupiter's four large moons relative to Jupiter, ecliptic AU. */
+export function galileanEcl(date: Date): Record<GalileanName, Vec3> {
+  const m = Astronomy.JupiterMoons(date);
+  const one = (s: Astronomy.StateVector) => toEcl(new Astronomy.Vector(s.x, s.y, s.z, s.t));
+  return { Io: one(m.io), Europa: one(m.europa), Ganymede: one(m.ganymede), Callisto: one(m.callisto) };
+}
+
+/** Equatorial J2000 → ecliptic, for any vector (e.g. a spin axis). */
+export function eqjToEcl(v: { x: number; y: number; z: number }): Vec3 {
+  return toEcl(new Astronomy.Vector(v.x, v.y, v.z, new Astronomy.AstroTime(0)));
+}
+
+/** The Sun as seen from Earth, equatorial J2000, AU. */
+export function sunGeoEqj(date: Date): Vec3 {
+  const s = Astronomy.GeoVector(Astronomy.Body.Sun, date, false);
+  return [s.x, s.y, s.z];
+}
+
+/** Sidereal orbital periods in days (NASA planetary fact sheets). */
+export const PERIOD_DAYS: Record<PlanetName, number> = {
+  Mercury: 87.969,
+  Venus: 224.701,
+  Earth: 365.256,
+  Mars: 686.98,
+  Jupiter: 4332.589,
+  Saturn: 10_759.22,
+  Uranus: 30_685.4,
+  Neptune: 60_189,
+  Pluto: 90_560,
+};

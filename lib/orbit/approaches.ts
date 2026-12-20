@@ -7,6 +7,7 @@
 import { cached } from "@/lib/sources/cache";
 import { loadNeoFeed } from "@/lib/sources/neows";
 import { AU_KM } from "./kepler";
+import { normDes } from "./designation";
 import type { CloseApproach, SourceStatus } from "./types";
 
 const CAD_URL =
@@ -24,8 +25,6 @@ interface CadResponse {
 
 const jdToIso = (jd: number) => new Date((jd - 2_440_587.5) * 86_400_000).toISOString();
 
-/** Strips brackets and spaces so "(2026 VL8)" and "2026 VL8" match. */
-export const normDes = (s: string) => s.replace(/[()]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
 
 async function loadCad(): Promise<{ list: CloseApproach[]; fetchedAt: string }> {
   return cached("cad:30d", TTL_MS, async () => {
