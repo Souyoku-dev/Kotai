@@ -305,12 +305,17 @@ function asteroidCharts(facts: Fact[], series: Series[]): Chart[] {
             }% of its distance`
           : `Even the closest one stays about ${times(ratio)} farther away than the Moon`;
     }
+    const bars = [...missBars, refBar(REFERENCES.moon)];
+    const values = bars.map((b) => b.value).filter((v) => v > 0);
+    // Distances can differ a hundredfold; a log scale keeps the closest one visible.
+    const spread = values.length > 1 ? Math.max(...values) / Math.min(...values) : 1;
     charts.push({
       kind: "bar",
       title: "Miss distance vs the Moon",
       takeaway,
       unit: "km",
-      bars: [...missBars, refBar(REFERENCES.moon)],
+      scale: spread > 20 ? "log" : "linear",
+      bars,
       sources: [factSource(missSource), refSource(REFERENCES.moon)],
     });
   }
