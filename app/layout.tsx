@@ -33,7 +33,7 @@ const notoSansJP = Noto_Sans_JP({
 export const metadata: Metadata = {
   title: "KŌTAI · From your city to the cosmos",
   description:
-    "An AI team that turns NASA, ISRO and climate data into clear, verified insight, starting from your city.",
+    "Ask space questions. An AI agent team answers with live NASA and launch data, and every number is verified.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
