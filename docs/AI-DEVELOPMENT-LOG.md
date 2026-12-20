@@ -226,6 +226,15 @@ Times are IST (UTC+05:30).
 - Issues and fixes: The Fetcher's 14-facts-per-source cap cuts the "biggest" asteroid's speed and diameter, so the speed chart shows two bars; left as is (cap not part of this task). Added small optional fields to the chart types (`highlight` on bars, `isro` on timeline items, `mediaType` on image) so the UI doesn't guess from text.
 - Iteration / what we changed after review: None yet.
 - Sources: recharts (npm, MIT, recharts.org). Moon's average distance 384,400 km is a standard NASA figure, shown as a labelled constant.
+### 18:04 · Footer clouds + logo fix, hero spacing, cosmic buttons, preloader (Harshita, fix/footer-hero-polish)
+- Goal: Full-bleed pixel-art footer clouds, readable DPR-aware dot wordmark, non-overlapping hero caption pill, slightly translucent navbar pill, animated cosmic buttons, and first-visit session preloader.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Update `footer.tsx`, `dot-wordmark.tsx`, `video-hero.tsx`, `header.tsx`, `app/layout.tsx`, `app/globals.css`, and add `components/ui/cosmic-button.tsx` and `components/site/preloader.tsx`. Do not touch `components/ask`, `lib/`, or `app/api`.
+- Result: Full-bleed bottom-anchored `footer-cloud.png` (`w-[114%] h-[112%]`, `image-rendering: pixelated`, top mask fade `0%`–`42%`); replaced `dot-wordmark.tsx` with a crisp DPR-aware canvas sampler (`alpha > 128`, 2–3px dots, soft `--twilight-lilac` glow, `60%` desktop width); moved hero caption pill into normal flex flow (`mt-8`) below the buttons; updated navbar pill to `--ink` `70%` with `backdrop-blur: 12px`; created `CosmicButton` (animated conic-gradient border, `--ink` `90%` fill, `--violet-dusk` glow, `2px` hover lift, reduced-motion static) and applied it to hero + navbar CTAs; created `Preloader` (`sessionStorage`, `<= 1.5s`, ring draw + fade, `400ms` wordmark-only under reduced motion) and mounted it in `app/layout.tsx`.
+- Test / verification: `npx eslint` on all touched files + raw hex grep. Note: `npm run build` failed only on pre-existing missing `node_modules` packages (`recharts`, `topojson-client`, `world-atlas`) introduced by `feat/charts` on `origin/main` (no packages installed per rules).
+- Issues and fixes: Local `node_modules` is missing `recharts`, `topojson-client`, and `world-atlas` from `main`'s `package.json`.
+- Iteration / what we changed after review: None yet.
+
 ### 17:13 · Wider navbar, remove side art, pixel clouds footer (Harshita, fix/nav-art-footer)
 - Goal: Widen the desktop navbar pill with more gap between links, disable decorative side art without editing page files, delete unused assets, and add crisp pixel-art clouds behind the footer.
 - Tool / model: Antigravity (Gemini)
