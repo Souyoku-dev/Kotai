@@ -4,12 +4,19 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 interface CosmicButtonProps {
-  href: string;
+  /** With href it renders a link; without it, a real <button>. */
+  href?: string;
   children: ReactNode;
   variant?: "primary" | "ghost";
   className?: string;
   ariaCurrent?: "page" | undefined;
   onClick?: () => void;
+  /** Button mode only. */
+  type?: "button" | "submit";
+  /** Button mode only. */
+  disabled?: boolean;
+  /** Button mode only, for icon-only labels. */
+  ariaLabel?: string;
 }
 
 const STARFIELD_BG = [
@@ -34,27 +41,28 @@ export function CosmicButton({
   className = "",
   ariaCurrent,
   onClick,
+  type = "button",
+  disabled = false,
+  ariaLabel,
 }: CosmicButtonProps) {
   const isPrimary = variant === "primary";
 
-  return (
-    <Link
-      href={href}
-      aria-current={ariaCurrent}
-      onClick={onClick}
-      className={`group relative inline-flex items-center justify-center overflow-hidden rounded-full border transition-all duration-300 hover:-translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${className}`}
-      style={{
-        backgroundColor: isPrimary
-          ? "color-mix(in srgb, var(--ink) 88%, var(--dusk-blue))"
-          : "color-mix(in srgb, var(--ink) 78%, transparent)",
-        borderColor: isPrimary
-          ? "color-mix(in srgb, var(--starlight) 18%, transparent)"
-          : "color-mix(in srgb, var(--starlight) 14%, transparent)",
-        boxShadow: isPrimary
-          ? "0 0 0 1px color-mix(in srgb, var(--violet-dusk) 12%, transparent)"
-          : "none",
-      }}
-    >
+  const outerClassName = `group relative inline-flex items-center justify-center overflow-hidden rounded-full border transition-all duration-300 hover:-translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 disabled:pointer-events-none disabled:opacity-45 ${className}`;
+
+  const outerStyle = {
+    backgroundColor: isPrimary
+      ? "color-mix(in srgb, var(--ink) 88%, var(--dusk-blue))"
+      : "color-mix(in srgb, var(--ink) 78%, transparent)",
+    borderColor: isPrimary
+      ? "color-mix(in srgb, var(--starlight) 18%, transparent)"
+      : "color-mix(in srgb, var(--starlight) 14%, transparent)",
+    boxShadow: isPrimary
+      ? "0 0 0 1px color-mix(in srgb, var(--violet-dusk) 12%, transparent)"
+      : "none",
+  };
+
+  const inner = (
+    <>
       {/* Hover outer + inner cosmic nebula wash */}
       <span
         aria-hidden="true"
@@ -87,6 +95,33 @@ export function CosmicButton({
       >
         {children}
       </span>
+    </>
+  );
+
+  if (!href) {
+    return (
+      <button
+        type={type}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        onClick={onClick}
+        className={`${outerClassName} cursor-pointer`}
+        style={outerStyle}
+      >
+        {inner}
+      </button>
+    );
+  }
+
+  return (
+    <Link
+      href={href}
+      aria-current={ariaCurrent}
+      onClick={onClick}
+      className={outerClassName}
+      style={outerStyle}
+    >
+      {inner}
     </Link>
   );
 }
