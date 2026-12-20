@@ -35,3 +35,9 @@ Every collected item, logged when added. Copy the matching line into the hackath
 | YouTube channel RSS feeds (NASA, ISRO, ESA, NASA JPL, SpaceX, Rocket Lab, ESO, Webb) | lib/explore/pool.ts | https://www.youtube.com/feeds/videos.xml?channel_id=UCLA_DiR1FfKNvjuUpBHmylQ | YouTube Terms of Service | 2026-12-20 |
 | Launch Library 2 upcoming launches (Explore cards) | lib/explore/pool.ts | https://thespacedevs.com/llapi | free public API, check terms | 2026-12-20 |
 | Spaceflight News API article images | lib/explore/pool.ts | https://spaceflightnewsapi.net | free public API, images belong to each news site | 2026-12-20 |
+| astronomy-engine | lib/orbit/ephemeris.ts | https://github.com/cosinekitty/astronomy | MIT | 2026-12-21 |
+| satellite.js (SGP4) | components/orbit-live/ | https://github.com/shashwatak/satellite-js | MIT | 2026-12-21 |
+| JPL Small-Body Database query API | lib/orbit/sbdb.ts | https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html | NASA/JPL public data | 2026-12-21 |
+| JPL Close Approach Data API | lib/orbit/approaches.ts | https://ssd-api.jpl.nasa.gov/doc/cad.html | NASA/JPL public data | 2026-12-21 |
+| CelesTrak GP element sets | lib/orbit/celestrak.ts | https://celestrak.org/NORAD/documentation/gp-data-formats.php | free public data, check terms | 2026-12-21 |
+| IMO 2026 meteor shower calendar | lib/orbit/meteor-showers.json | https://www.imo.net/resources/calendar/ | IMO, facts only | 2026-12-21 |
