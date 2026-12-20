@@ -10,15 +10,14 @@ const COLUMN_ONE = [
 ];
 
 const COLUMN_TWO = [
-  {
-    label: "GitHub",
-    href: "https://github.com/Zyvrae/atlas-toolkit",
-    external: true,
-  },
-  { label: "Souyoku", href: null, external: false },
-  { label: "Trishanth", href: null, external: false },
-  { label: "Harshita", href: null, external: false },
+  { label: "GitHub", href: "https://github.com/Souyoku-dev/Kotai" },
+  { label: "Souyoku", href: "https://github.com/Souyoku-dev" },
+  { label: "Trishanth", href: "https://github.com/Zyvrae" },
+  { label: "Harshita", href: "https://github.com/harshitasahu06659-spec" },
 ];
+
+const LINK_CLASS =
+  "inline-block rounded-sm py-0.5 text-sm underline-offset-4 opacity-90 transition-opacity duration-150 hover:underline hover:opacity-100 focus-visible:underline focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]";
 
 export function Footer() {
   return (
@@ -111,7 +110,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-block py-0.5 text-sm opacity-90 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
+                    className={LINK_CLASS}
                   >
                     {item.label}
                   </Link>
@@ -122,20 +121,15 @@ export function Footer() {
             <ul className="flex flex-col gap-1.5">
               {COLUMN_TWO.map((item) => (
                 <li key={item.label}>
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      target={item.external ? "_blank" : undefined}
-                      rel={item.external ? "noopener noreferrer" : undefined}
-                      className="inline-block py-0.5 text-sm opacity-90 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <span className="inline-block py-0.5 text-sm opacity-90">
-                      {item.label}
-                    </span>
-                  )}
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={LINK_CLASS}
+                  >
+                    {item.label}
+                    <span className="sr-only"> on GitHub (opens in a new tab)</span>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -154,7 +148,7 @@ export function Footer() {
             <span aria-hidden="true">·</span>{" "}
             <Link
               href="/credits"
-              className="underline-offset-4 hover:underline"
+              className="rounded-sm underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
             >
               Credits
             </Link>

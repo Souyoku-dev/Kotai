@@ -68,7 +68,7 @@ const DATA_SOURCES: {
     provides:
       "The Astronomy Picture of the Day, with its title, credit and the explanation written by a professional astronomer.",
     refresh: "Every 6 hours",
-    links: [{ label: "apod.nasa.gov", href: "https://apod.nasa.gov/apod/" }],
+    links: [{ label: "science.nasa.gov/apod", href: "https://science.nasa.gov/apod/" }],
   },
   {
     name: "NASA Image and Video Library",
@@ -158,7 +158,7 @@ const AI_RUNS = [
 ] as const;
 
 const MODELS = [
-  { name: "Gemini", detail: "Google, tried first", href: "https://ai.google.dev" },
+  { name: "Gemini", detail: "Google, tried first", href: "https://ai.google.dev/gemini-api/docs" },
   { name: "Groq", detail: "gpt-oss-120b, used if Gemini is busy", href: "https://groq.com" },
 ] as const;
 
@@ -169,7 +169,7 @@ const BUILT_WITH = [
   { name: "shadcn/ui (Base UI)", href: "https://ui.shadcn.com" },
   { name: "Motion", href: "https://motion.dev" },
   { name: "Lenis", href: "https://github.com/darkroomengineering/lenis" },
-  { name: "Recharts", href: "https://recharts.org" },
+  { name: "Recharts", href: "https://recharts.github.io" },
   { name: "world-atlas", href: "https://github.com/topojson/world-atlas" },
   { name: "Vercel", href: "https://vercel.com" },
 ] as const;
