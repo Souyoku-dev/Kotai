@@ -238,6 +238,18 @@ export function AskClient() {
     return () => clearInterval(interval);
   }, [loading]);
 
+  // A link like /ask?q=… (from Explore) fills in the question box; it is not
+  // sent until the person presses send.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q")?.trim();
+    if (!q) return;
+    const frame = requestAnimationFrame(() => {
+      setInput(q.slice(0, 300));
+      inputRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   // Give focus back to the chat box once an answer arrives.
   useEffect(() => {
     if (!loading && messages.length > 0) inputRef.current?.focus();

@@ -210,7 +210,7 @@ export default function HowItWorksPage() {
             </p>
             <p className={`font-sans text-[17px] leading-relaxed ${MUTED}`}>
               Chatbots can make it readable, but they also make numbers up. A
-              student can't tell a real figure from an invented one. KŌTAI keeps
+              student can&apos;t tell a real figure from an invented one. KŌTAI keeps
               the words friendly and the numbers exact.
             </p>
           </div>
