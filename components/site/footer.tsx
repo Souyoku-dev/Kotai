@@ -6,6 +6,7 @@ import { DotWordmark } from "@/components/site/dot-wordmark";
 const COLUMN_ONE = [
   { label: "Ask", href: "/ask" },
   { label: "Orrery", href: "/orrery" },
+  { label: "Orbit Live", href: "/orbit-live" },
   { label: "How it works", href: "/how-it-works" },
   { label: "Credits", href: "/credits" },
 ];

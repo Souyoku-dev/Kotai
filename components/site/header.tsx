@@ -17,6 +17,7 @@ import { CosmicButton } from "@/components/ui/cosmic-button";
 const NAV_LINKS = [
   { label: "Ask", href: "/ask" },
   { label: "Orrery", href: "/orrery" },
+  { label: "Orbit Live", href: "/orbit-live" },
   { label: "How it works", href: "/how-it-works" },
   { label: "Credits", href: "/credits" },
 ] as const;
@@ -173,7 +174,7 @@ export function Header() {
       className="font-sans pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-center px-4"
     >
       <motion.div
-        className="pointer-events-auto w-full max-w-[1120px] origin-top"
+        className="pointer-events-auto w-full max-w-[1280px] origin-top"
         animate={{
           scale: !prefersReducedMotion && isScrolled ? 0.94 : 1,
         }}
@@ -331,7 +332,7 @@ export function Header() {
           <nav
             aria-label="Main"
             onMouseLeave={() => setHoveredState(null)}
-            className="relative z-10 hidden items-center gap-10 md:flex"
+            className="relative z-10 hidden min-w-0 items-center gap-1 md:flex lg:gap-5 xl:gap-8"
           >
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
@@ -348,7 +349,7 @@ export function Header() {
                     setHoveredState({ href: link.href, path: pathname })
                   }
                   onBlur={() => setHoveredState(null)}
-                  className="relative inline-flex flex-col items-center px-3.5 py-2 text-[15px] leading-none font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
+                  className="relative inline-flex flex-col items-center px-2 py-2 text-[14px] leading-none lg:px-3.5 lg:text-[15px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
                   style={{
                     // 70% opacity guarantees >= 4.5:1 contrast over 70% --ink smoked glass.
                     color:
@@ -390,7 +391,7 @@ export function Header() {
             ariaCurrent={pathname === "/explore" ? "page" : undefined}
             className="relative z-10 hidden h-10 shrink-0 md:inline-flex"
           >
-            <span className="text-[15px]">Start exploring</span>
+            <span className="text-[14px] lg:text-[15px]">Start exploring</span>
             <span aria-hidden="true" className="text-[14px]">
               ↗
             </span>
