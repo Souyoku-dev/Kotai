@@ -206,3 +206,12 @@ Times are IST (UTC+05:30).
 - Built lib/sources/types.ts, iss.ts, neows.ts, lib/agents/fetcher.ts, temp app/api/debug-fetcher.
 - Merged feat/fetcher-part-b (launches, apod).
 - Checks: ISS, asteroids, launches pass; no api_key in output; no digits in labels. APOD failing: NASA 503 (service-side), retest later.
+
+### 11:12 · Safe cleanup pass (Claude Duet, chore/cleanup)
+- Goal: Audit the repo and make safe cleanup fixes only, with no design, colour, font or Ask pipeline changes.
+- Tool / model: Claude Duet (Claude Code, claude-opus-5-5)
+- Prompt (summary or link): Audit dead code, old routes, unused packages, raw hex, tsc/eslint/build warnings, committed secrets, accessibility and metadata, then apply the listed safe fixes.
+- Result: Permanent redirects for /demo, /network, /connect and /agents to /ask in `next.config.ts`; deleted those page folders, unused `lib/agents.ts` (old template data), `public/models/spine.glb` and unused Next starter SVGs; replaced the one raw hex (canvas mask in `dot-wordmark.tsx`) with `--ink`; root and home metadata set to the new title and description; hero video source named on /credits; README rewritten; `.env.example` added (and un-ignored in `.gitignore`).
+- Test / verification: `npx tsc --noEmit` passes; `npm run build` passes (7 routes); `next start` check: the four old routes return 308 to /ask, home title and description render; POST /api/ask returns a well-formed response (sandbox had no keys and no network to the data sources, so live data not tested). Secret scan of tracked files and the last 30 commits: no keys found.
+- Issues and fixes: `npm run lint` failed with 10 `no-explicit-any` errors in `lib/sources/launches.ts` and `lib/sources/neows.ts`, which this task was told not to touch, so they were left at first.
+- Iteration / what we changed after review: Gayathri approved fixing them as type annotations only. Added `RawLaunch` and `RawNeo` interfaces for the fields already read and replaced every `any`; no logic changed. `npx tsc --noEmit`, `npm run lint` and `npm run build` now all pass.
