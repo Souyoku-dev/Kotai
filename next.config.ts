@@ -5,7 +5,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    remotePatterns: [new URL("https://apod.nasa.gov/**")],
+    // NASA APOD, NASA Image Library thumbnails and YouTube video thumbnails.
+    remotePatterns: [
+      new URL("https://apod.nasa.gov/**"),
+      new URL("https://images-assets.nasa.gov/**"),
+      new URL("https://images-api.nasa.gov/**"),
+      new URL("https://i.ytimg.com/vi/**"),
+    ],
   },
   async redirects() {
     return ["/demo", "/network", "/connect", "/agents"].map((source) => ({

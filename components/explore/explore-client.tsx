@@ -23,6 +23,7 @@ import {
   type ExploreTimeRange,
 } from "@/lib/mock/explore";
 import { SideArt } from "@/components/site/side-art";
+import { MediaGrid, MediaLightbox, groupFeed } from "@/components/explore/explore-media";
 
 const TYPE_OPTIONS: Array<{ value: ExploreItemType; label: string }> = [
   { value: "article", label: "Articles" },
@@ -80,6 +81,8 @@ export function ExploreClient() {
   const [liveMessage, setLiveMessage] = useState("");
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [mediaItem, setMediaItem] = useState<ExploreItem | null>(null);
+  const closeMedia = useCallback(() => setMediaItem(null), []);
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const requestIdRef = useRef(0);
@@ -662,7 +665,11 @@ export function ExploreClient() {
                 </div>
               ) : (
                 <div className="divide-y divide-[color-mix(in_srgb,var(--starlight)_8%,transparent)] border-t border-[color-mix(in_srgb,var(--starlight)_8%,transparent)]">
-                  {items.map((item) => {
+                  {groupFeed(items).map((block) => {
+                    if (block.kind === "media") {
+                      return <MediaGrid key={block.key} items={block.items} onOpen={setMediaItem} />;
+                    }
+                    const item = block.item;
                     const fresh = isNewItem(item.date);
                     return (
                       <motion.article
@@ -787,6 +794,9 @@ export function ExploreClient() {
           </section>
         </div>
       </main>
+
+      {/* Image / video lightbox */}
+      <MediaLightbox item={mediaItem} onClose={closeMedia} />
 
       {/* Mobile bottom sheet */}
       {sheetOpen && (
