@@ -1,4 +1,4 @@
-// Swap for fetch("/api/explore") later.
+// Live feed comes from /api/explore; the sample items below are only a fallback.
 
 export type ExploreItemType = "article" | "video" | "other";
 export type ExploreSubtype = "gallery" | "report";
@@ -274,6 +274,27 @@ function rangeToMs(range: ExploreTimeRange): number | null {
   return null;
 }
 
+let poolPromise: Promise<ExploreItem[]> | null = null;
+export let exploreIsLive = false;
+
+async function loadPool(): Promise<ExploreItem[]> {
+  if (!poolPromise) {
+    poolPromise = fetch("/api/explore")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: { items?: ExploreItem[] }) => {
+        if (!d.items || d.items.length === 0) throw new Error("empty feed");
+        exploreIsLive = true;
+        return d.items;
+      })
+      .catch(() => {
+        poolPromise = null; // retry next time
+        exploreIsLive = false;
+        return EXPLORE_ITEMS;
+      });
+  }
+  return poolPromise;
+}
+
 export async function fetchExplore({
   query = "",
   types,
@@ -283,13 +304,13 @@ export async function fetchExplore({
   cursor = 0,
   limit = 12,
 }: FetchExploreParams): Promise<FetchExploreResult> {
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  const pool = await loadPool();
 
   const q = query.trim().toLowerCase();
   const maxAgeMs = rangeToMs(range);
   const now = Date.now();
 
-  let filtered = EXPLORE_ITEMS.filter((item) => {
+  let filtered = pool.filter((item) => {
     if (!types.includes(item.type)) return false;
 
     if (maxAgeMs !== null) {

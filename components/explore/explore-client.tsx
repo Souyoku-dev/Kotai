@@ -409,7 +409,7 @@ export function ExploreClient() {
               Articles, videos and reports from across space, newest first.
             </p>
             <p className="mt-2 font-mono text-[13px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_75%,transparent)]">
-              SAMPLE FEED · live sources connect next
+              LIVE FEED · Spaceflight News, NASA, ISRO, ESA
             </p>
           </div>
           <SideArt
