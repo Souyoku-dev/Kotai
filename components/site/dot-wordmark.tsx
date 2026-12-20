@@ -193,7 +193,10 @@ function sampleKanjiInBox(font: string): DotPoint[] {
   if (!sctx) return [];
 
   // Tight ~1.5-cell gap between 抗 and 体
-  sctx.fillStyle = "#000000";
+  // Only the alpha channel is sampled, so any opaque colour works here.
+  sctx.fillStyle = getComputedStyle(document.documentElement)
+    .getPropertyValue("--ink")
+    .trim();
   sctx.textAlign = "center";
   sctx.textBaseline = "middle";
   sctx.font = `900 132px ${font}, "Noto Sans JP", sans-serif`;

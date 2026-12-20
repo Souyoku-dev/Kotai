@@ -9,6 +9,14 @@ function launchesBase(): string {
   return base.replace(/\/+$/, "");
 }
 
+// Fields read from Launch Library 2 /launch/upcoming results.
+interface RawLaunch {
+  name?: string | null;
+  net?: string | null;
+  launch_service_provider?: { name?: string | null } | null;
+  pad?: { name?: string | null } | null;
+}
+
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return "TBD";
   const d = new Date(iso);
@@ -32,7 +40,7 @@ export async function fetchLaunches(): Promise<Fact[]> {
 
   const data = await res.json();
   const now = new Date().toISOString();
-  const results: any[] = data.results ?? [];
+  const results: RawLaunch[] = data.results ?? [];
   const facts: Fact[] = [];
 
   if (results.length === 0) {

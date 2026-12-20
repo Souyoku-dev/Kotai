@@ -16,6 +16,21 @@ function windowForward(): { start: string; end: string } {
   return { start: ymd(start), end: ymd(end) };
 }
 
+// Fields read from NeoWs /feed near-Earth objects. NASA sends numbers as
+// strings in some fields, so they are typed loosely and passed through Number().
+type NumLike = string | number | null;
+interface RawNeo {
+  name?: string | null;
+  is_potentially_hazardous_asteroid?: boolean | null;
+  close_approach_data?: Array<{
+    miss_distance?: { kilometers?: NumLike };
+    relative_velocity?: { kilometers_per_hour?: NumLike };
+  }> | null;
+  estimated_diameter?: {
+    meters?: { estimated_diameter_min?: NumLike; estimated_diameter_max?: NumLike };
+  } | null;
+}
+
 export async function fetchAsteroids(): Promise<Fact[]> {
   const key = process.env.NASA_API_KEY;
   if (!key) throw new Error("NASA_API_KEY is not set");
@@ -36,7 +51,9 @@ export async function fetchAsteroids(): Promise<Fact[]> {
   const fmt = new Intl.NumberFormat("en-IN");
   const now = new Date().toISOString();
 
-  const objects: any[] = Object.values(data.near_earth_objects ?? {}).flat();
+  const objects = Object.values(
+    (data.near_earth_objects ?? {}) as Record<string, RawNeo[]>
+  ).flat();
   const hazardousCount = objects.filter(
     (o) => o?.is_potentially_hazardous_asteroid === true
   ).length;
@@ -60,22 +77,22 @@ export async function fetchAsteroids(): Promise<Fact[]> {
     },
   ];
 
-  const missOf = (o: any): number | null => {
+  const missOf = (o: RawNeo): number | null => {
     const v = o?.close_approach_data?.[0]?.miss_distance?.kilometers;
     return v == null ? null : Number(v);
   };
-  const velOf = (o: any): number | null => {
+  const velOf = (o: RawNeo): number | null => {
     const v = o?.close_approach_data?.[0]?.relative_velocity?.kilometers_per_hour;
     return v == null ? null : Number(v);
   };
-  const diamMaxOf = (o: any): number | null => {
+  const diamMaxOf = (o: RawNeo): number | null => {
     const v = o?.estimated_diameter?.meters?.estimated_diameter_max;
     return v == null ? null : Number(v);
   };
 
   // Pick three DISTINCT objects: closest, fastest, biggest
-  const picked: any[] = [];
-  const choose = (candidate: any | undefined) => {
+  const picked: RawNeo[] = [];
+  const choose = (candidate: RawNeo | undefined) => {
     if (candidate && picked.length < 3 && !picked.includes(candidate)) {
       picked.push(candidate);
     }
@@ -83,21 +100,21 @@ export async function fetchAsteroids(): Promise<Fact[]> {
 
   const closest = objects
     .map((o) => ({ o, v: missOf(o) }))
-    .filter((x): x is { o: any; v: number } => x.v != null)
+    .filter((x): x is { o: RawNeo; v: number } => x.v != null)
     .sort((a, b) => a.v - b.v)[0]?.o;
   choose(closest);
 
   const fastest = objects
     .filter((o) => !picked.includes(o))
     .map((o) => ({ o, v: velOf(o) }))
-    .filter((x): x is { o: any; v: number } => x.v != null)
+    .filter((x): x is { o: RawNeo; v: number } => x.v != null)
     .sort((a, b) => b.v - a.v)[0]?.o;
   choose(fastest);
 
   const biggest = objects
     .filter((o) => !picked.includes(o))
     .map((o) => ({ o, v: diamMaxOf(o) }))
-    .filter((x): x is { o: any; v: number } => x.v != null)
+    .filter((x): x is { o: RawNeo; v: number } => x.v != null)
     .sort((a, b) => b.v - a.v)[0]?.o;
   choose(biggest);
 
