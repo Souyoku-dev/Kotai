@@ -7,7 +7,6 @@ import { checkAnswer, templateAnswer } from "@/lib/agents/checker";
 import type { Fact } from "@/lib/sources/types";
 import type { Step, AskResponse } from "@/lib/mock/ask";
 
-export const runtime = "nodejs";
 
 const rateLimits = new Map<string, number[]>();
 
