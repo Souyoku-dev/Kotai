@@ -149,3 +149,22 @@
     animation: none;
   }
 }
+
+@keyframes cosmic-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cosmic-border-spin {
+  animation: cosmic-spin 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-border-spin {
+    animation: none;
+  }
+}

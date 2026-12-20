@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { CosmicButton } from "@/components/ui/cosmic-button";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
@@ -60,29 +62,31 @@ export function VideoHero() {
           transition={{ duration: 0.64, delay: 0.4, ease: EASE_OUT }}
           className="mt-[34px] flex flex-wrap items-center justify-center gap-4 max-sm:w-full"
         >
-          <Link
+          <CosmicButton
             href="/ask"
-            className="inline-flex items-center justify-center rounded-[14px] bg-[var(--starlight)] px-[34px] py-[15px] text-[17px] font-semibold text-[var(--ink)] transition-colors duration-200 hover:bg-[var(--twilight-lilac)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none max-sm:flex-1 max-sm:px-4 max-sm:whitespace-nowrap"
+            variant="primary"
+            className="min-w-[168px] max-sm:flex-1"
           >
             Ask KŌTAI
-          </Link>
-          <Link
+          </CosmicButton>
+          <CosmicButton
             href="/how-it-works"
-            className="inline-flex items-center justify-center rounded-[14px] border border-white/40 bg-[color-mix(in_srgb,var(--ink)_45%,transparent)] px-[34px] py-[15px] text-[17px] font-semibold text-[var(--starlight)] transition-colors duration-200 hover:bg-white/14 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--twilight-lilac)] motion-reduce:transition-none max-sm:flex-1 max-sm:px-4 max-sm:whitespace-nowrap"
+            variant="ghost"
+            className="min-w-[168px] max-sm:flex-1"
           >
             How it works
-          </Link>
+          </CosmicButton>
+        </motion.div>
+
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.7, delay: 0.52, ease: EASE_OUT }}
+          className="mt-8 whitespace-nowrap rounded-[16px] border border-white/18 bg-[color-mix(in_srgb,var(--ink)_45%,transparent)] px-[28px] py-[11px] text-[clamp(14px,1.4vw,18px)] text-[var(--starlight)] max-[380px]:text-[13px]"
+        >
+          Every number, verified.
         </motion.div>
       </div>
-
-      <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.7, delay: 0.52, ease: EASE_OUT }}
-        className="absolute bottom-[54px] left-1/2 z-[2] -translate-x-1/2 whitespace-nowrap rounded-[16px] border border-white/18 bg-[color-mix(in_srgb,var(--ink)_45%,transparent)] px-[34px] py-[13px] text-[clamp(15px,1.5vw,20px)] text-[var(--starlight)] max-sm:bottom-[34px] max-[380px]:text-[14px]"
-      >
-        Every number, verified.
-      </motion.div>
     </section>
   );
 }
