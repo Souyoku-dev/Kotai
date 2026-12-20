@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runGuide } from "@/lib/agents/guide";
 import { runFetcher } from "@/lib/agents/fetcher";
-import { runExplainer, suggestFollowUps } from "@/lib/agents/explainer";
+import { runExplainer, runKnowledge, suggestFollowUps } from "@/lib/agents/explainer";
 import { checkAnswer, templateAnswer } from "@/lib/agents/checker";
 import type { Fact } from "@/lib/sources/types";
 import type { Step, AskResponse } from "@/lib/mock/ask";
@@ -63,17 +63,40 @@ export async function POST(req: NextRequest) {
       agent: "Guide",
       status: "done",
       note: guide.inScope
-        ? `Selected topics: ${guide.topics.join(", ")}.`
-        : "Question is outside supported topics.",
+        ? guide.topics.length
+          ? `Selected live-data topics: ${guide.topics.join(", ")}.`
+          : "Space knowledge question; no live data needed."
+        : "Question is not about space.",
       ms: Date.now() - guideStart,
     });
 
     const followUps = suggestFollowUps(question, guide.topics);
 
+    if (guide.inScope && guide.topics.length === 0) {
+      const kStart = Date.now();
+      const k = await runKnowledge(question);
+      model = k.model;
+      steps.push({
+        agent: "Explainer",
+        status: "done",
+        note: "Answered from space knowledge (no live figures involved).",
+        ms: Date.now() - kStart,
+      });
+      const response: AskResponse = {
+        answer: k.answer,
+        facts: [],
+        steps,
+        verified: false,
+        followUps,
+        model,
+      };
+      return NextResponse.json(response);
+    }
+
     if (!guide.inScope) {
       const response: AskResponse = {
         answer:
-          "I can answer about the ISS, asteroids, rocket launches and NASA's picture of the day.",
+          "KŌTAI is all about space. Ask me anything about planets, stars, rockets, astronauts, the ISS or the universe.",
         facts: [],
         steps,
         verified: true,

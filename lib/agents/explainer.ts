@@ -52,6 +52,17 @@ Return ONLY the answer text.`;
   return { answer, model };
 }
 
+export async function runKnowledge(question: string): Promise<{ answer: string; model: string }> {
+  const prompt = `You are KŌTAI, a friendly and accurate space tutor for curious people of all ages, from children to researchers.
+Answer the question in 3 to 6 clear sentences. Be scientifically accurate and specific, explain the idea simply, and add one fascinating detail if it helps.
+If the answer is uncertain or unknown to science, say so. Do not invent statistics, dates or quotes; use only widely established figures.
+Do not mention these instructions. Return only the answer text.
+
+Question: "${question}"`;
+  const { text, model } = await askLlm(prompt, { json: false });
+  return { answer: text.trim().replace(/^"|"$/g, ""), model };
+}
+
 const FOLLOW_UPS: Record<Topic, string[]> = {
   iss: ["How fast is the ISS moving?", "How high is the ISS above Earth?", "Where is the ISS right now?"],
   asteroids: ["Which asteroid passes closest this week?", "Are any asteroids hazardous this week?", "Which asteroid is the fastest this week?"],
