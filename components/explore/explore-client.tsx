@@ -8,12 +8,7 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   EXPLORE_TOPICS,
   fetchExplore,
@@ -86,30 +81,6 @@ export function ExploreClient() {
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const requestIdRef = useRef(0);
-
-  // Scroll darkness backdrop (capped at 0.55 opacity, placed below space-sky -z-10)
-  const { scrollYProgress } = useScroll();
-  const smoothOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.15, 0.45, 0.8, 1],
-    [0.12, 0.28, 0.42, 0.55, 0.55],
-  );
-  const [stepOpacity, setStepOpacity] = useState(0.12);
-
-  useEffect(() => {
-    if (!shouldReduceMotion) return;
-    return scrollYProgress.on("change", (latest) => {
-      if (latest < 0.15) {
-        setStepOpacity(0.12);
-      } else if (latest < 0.45) {
-        setStepOpacity(0.28);
-      } else if (latest < 0.8) {
-        setStepOpacity(0.42);
-      } else {
-        setStepOpacity(0.55);
-      }
-    });
-  }, [scrollYProgress, shouldReduceMotion]);
 
   // Debounce search query 300ms
   useEffect(() => {
@@ -388,16 +359,6 @@ export function ExploreClient() {
 
   return (
     <div className="relative min-h-screen">
-      {/* Scroll darkness backdrop BELOW space-sky (-z-10) so stars remain visible */}
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-20"
-        style={{
-          backgroundColor: "var(--ink)",
-          opacity: shouldReduceMotion ? stepOpacity : smoothOpacity,
-        }}
-      />
-
       <main className="relative z-10 mx-auto w-full max-w-[1360px] px-5 pt-[104px] pb-24 md:px-6 lg:px-12">
         {/* Header block aligned with rail left edge + a6-nebula on right */}
         <header className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
