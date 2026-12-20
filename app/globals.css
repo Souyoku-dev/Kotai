@@ -66,6 +66,7 @@
   --horizon-pink: #E99AA7;
   --last-light: #FF9B5E;
   --ink: #111111;
+  --sky-overlay: color-mix(in srgb, var(--ink) 45%, transparent);
 
   --background: color-mix(in srgb, var(--ink) 85%, var(--dusk-blue));
   --foreground: var(--starlight);
