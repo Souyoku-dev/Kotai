@@ -219,7 +219,7 @@ export default function CreditsPage() {
           </h2>
           <p className="mt-4 max-w-[720px] font-sans text-[17px] leading-relaxed text-[color-mix(in_srgb,var(--starlight)_85%,transparent)]">
             Concept art generated with Google AI Studio by Team Souyoku. Hero
-            video: Earth from orbit loop (TODO: confirm final source).
+            video: Earth from orbit loop, served from media.kolpusites.com.
           </p>
         </section>
       </FadeIn>
