@@ -177,3 +177,18 @@ Times are IST (UTC+05:30).
 - Issues and fixes:
 - Iteration / what we changed after review:
 ```
+
+## 20 Dec 2026, 09:22 IST: Fetcher Part B (launches + APOD)
+- **Who:** Harshita
+- **Tool:** Claude (claude.ai chat). Code from the team's final Fetcher plan, files pasted and saved by hand.
+- **Files:** `lib/sources/types.ts`, `lib/sources/launches.ts`, `lib/sources/apod.ts`
+- **Branch:** `feat/fetcher-part-b`
+
+**Checks run (temporary debug route, since deleted):**
+- Launches: ok. Dates look like "19 Dec 2026". No digits in any label. No ISRO launch in the next 10, so `B-isro-none` was returned correctly.
+- APOD: NOT verified. NASA's API returned HTTP 503 (and one timeout) during testing, also on `DEMO_KEY`. The 8 s timeout worked: APOD failed alone while launches kept working.
+- Not run: `B-apod-explanation` check, wrong-key test (both need NASA up).
+- Key safety: `.env.local` is git-ignored. The key appears only inside the request URL in `apod.ts`; Facts use the public URL.
+- `npx tsc --noEmit`: zero errors after deleting the debug route.
+
+**Issue found:** the project's `cacheComponents` setting rejects `export const dynamic`, so it was removed from the debug route.
