@@ -109,6 +109,41 @@
   --sidebar-accent-foreground: var(--starlight);
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: var(--aurora);
+
+  /* Orrery page (docs/orrery-spec.md §5). Its own near-black palette. */
+  --orrery-bg: #050506;
+  --orrery-ink: #f2efe9;
+  --orrery-ink-dark: #141210;
+  --orrery-soft: #cfcac2;
+  --orrery-hair: rgba(242, 239, 233, 0.18);
+  --orrery-track: rgba(242, 239, 233, 0.14);
+  --orrery-ring: rgba(242, 239, 233, 0.5);
+  --orrery-seg-2: rgba(242, 239, 233, 0.75);
+  --orrery-seg-3: rgba(242, 239, 233, 0.4);
+  --orrery-glass: rgba(5, 5, 6, 0.45);
+  --orrery-glass-2: rgba(5, 5, 6, 0.3);
+  --orrery-scrim: rgba(5, 5, 6, 0.94);
+  --orrery-scrim-clear: rgba(5, 5, 6, 0);
+  --orrery-range-cold: rgba(106, 168, 240, 0.55);
+  --orrery-range-mid: rgba(242, 239, 233, 0.22);
+  --orrery-range-hot: rgba(240, 128, 90, 0.55);
+  --orrery-shadow: rgba(0, 0, 0, 0.85);
+  --orrery-shadow-soft: rgba(0, 0, 0, 0.8);
+  --orrery-shine: rgba(255, 255, 255, 0.35);
+  /* 3D scene lights: warm key light, white ambient and back light. */
+  --orrery-key-light: #fff3e6;
+  --orrery-light: #ffffff;
+
+  /* Orrery planet accents (the UI re-tints from these). */
+  --planet-mercury: #b8b0a6;
+  --planet-venus: #e3b06b;
+  --planet-earth: #6aa8f0;
+  --planet-mars: #f0805a;
+  --planet-jupiter: #e0a878;
+  --planet-saturn: #e2c58a;
+  --planet-uranus: #7fd3d8;
+  --planet-neptune: #7d9cf5;
+  --planet-pluto: #d4bea0;
 }
 
 @layer base {
