@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { VideoHero } from "@/components/site/video-hero";
 import { WhatKotaiDoes } from "@/components/home/what-kotai-does";
 import { TryAQuestion } from "@/components/home/try-a-question";
-import { MeetTheAgents } from "@/components/home/meet-the-agents";
+import { HowItWorks } from "@/components/home/how-it-works";
 import { WhyTrustIt } from "@/components/home/why-trust-it";
 import { LiveFromStrip } from "@/components/home/live-from-strip";
 import { WhereWereGoing } from "@/components/home/where-were-going";
@@ -18,10 +18,10 @@ export default function HomePage() {
   return (
     <main className="flex-1">
       <VideoHero />
-      <div className="relative z-10 py-[60px] max-md:py-[40px]">
+      <div className="relative z-10">
         <WhatKotaiDoes />
         <TryAQuestion />
-        <MeetTheAgents />
+        <HowItWorks />
         <WhyTrustIt />
         <LiveFromStrip />
         <WhereWereGoing />

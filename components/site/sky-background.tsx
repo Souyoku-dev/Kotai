@@ -10,9 +10,16 @@ const VIDEO_MOBILE_SRC = "/bg/sky-mobile.mp4";
 const MOBILE_QUERY = "(max-width: 47.99rem)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-const MAX_METEORS = 3;
-const GAP_MIN_S = 2;
-const GAP_MAX_S = 6;
+// The video plays slower than recorded so the sky drifts instead of rushing.
+const PLAYBACK_RATE = 0.6;
+
+// One meteor at a time, every 4–9 s, so each one is a small surprise.
+const MAX_METEORS = 1;
+const GAP_MIN_S = 4;
+const GAP_MAX_S = 9;
+// Base heading (degrees below horizontal) and how far each meteor may wander.
+const BASE_ANGLE_DEG = 32;
+const ANGLE_JITTER_DEG = 7;
 
 interface Meteor {
   x: number;
@@ -69,6 +76,14 @@ export function SkyBackground() {
 
     video.muted = true;
     video.defaultMuted = true;
+    video.defaultPlaybackRate = PLAYBACK_RATE;
+    video.playbackRate = PLAYBACK_RATE;
+
+    // Changing src resets the rate, so set it again once the new file loads.
+    const keepRate = () => {
+      video.playbackRate = PLAYBACK_RATE;
+    };
+    video.addEventListener("loadedmetadata", keepRate);
 
     const mqMobile = window.matchMedia(MOBILE_QUERY);
     const mqReduced = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -87,6 +102,7 @@ export function SkyBackground() {
       if (video.getAttribute("src") !== wanted) {
         video.src = wanted;
       }
+      video.playbackRate = PLAYBACK_RATE;
       const promise = video.play();
       if (promise && typeof promise.catch === "function") {
         promise.catch(() => {
@@ -100,12 +116,13 @@ export function SkyBackground() {
     mqReduced.addEventListener("change", apply);
 
     return () => {
+      video.removeEventListener("loadedmetadata", keepRate);
       mqMobile.removeEventListener("change", apply);
       mqReduced.removeEventListener("change", apply);
     };
   }, []);
 
-  // Meteors: 1–3 at a time, random diagonal paths, 2–6 s between showers.
+  // Meteors: one at a time, thin and quick, 4–9 s apart, slight random angle.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -119,7 +136,7 @@ export function SkyBackground() {
     let width = 0;
     let height = 0;
     const meteors: Meteor[] = [];
-    let nextShower = rand(GAP_MIN_S, GAP_MAX_S) * 0.5;
+    let nextShower = rand(GAP_MIN_S, GAP_MAX_S);
     let lastTime = 0;
     let raf = 0;
 
@@ -132,36 +149,30 @@ export function SkyBackground() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const spawnMeteor = (delay: number) => {
+    const spawnMeteor = () => {
       // Smaller streaks on small screens.
       const scale = Math.min(1, Math.max(0.6, Math.min(width, height) / 900));
-      const leftToRight = Math.random() < 0.5;
-      // Diagonal, heading down: 20°–50° below the horizontal.
-      const angle = rand(20, 50) * (Math.PI / 180);
-      const dirX = Math.cos(angle) * (leftToRight ? 1 : -1);
-      const dirY = Math.sin(angle);
+      // Mostly one heading (down and to the right) with a slight random tilt.
+      const angle =
+        rand(BASE_ANGLE_DEG - ANGLE_JITTER_DEG, BASE_ANGLE_DEG + ANGLE_JITTER_DEG) *
+        (Math.PI / 180);
 
       meteors.push({
-        x: leftToRight ? rand(-0.05, 0.7) * width : rand(0.3, 1.05) * width,
-        y: rand(-0.05, 0.55) * height,
-        dirX,
-        dirY,
-        speed: rand(650, 1150) * scale,
-        length: rand(140, 260) * scale,
-        width: rand(1, 1.6),
+        x: rand(0.05, 0.75) * width,
+        y: rand(0.02, 0.45) * height,
+        dirX: Math.cos(angle),
+        dirY: Math.sin(angle),
+        speed: rand(1500, 2100) * scale,
+        length: rand(60, 110) * scale,
+        width: rand(0.6, 0.95),
         age: 0,
-        life: rand(0.7, 1.3),
-        delay,
+        life: rand(0.35, 0.55),
+        delay: 0,
       });
     };
 
     const spawnShower = () => {
-      const roll = Math.random();
-      const count = roll < 0.6 ? 1 : roll < 0.9 ? 2 : 3;
-      const room = MAX_METEORS - meteors.length;
-      for (let i = 0; i < Math.min(count, room); i++) {
-        spawnMeteor(i === 0 ? 0 : rand(0.1, 0.6));
-      }
+      if (meteors.length < MAX_METEORS) spawnMeteor();
     };
 
     const drawMeteor = (m: Meteor) => {
@@ -183,10 +194,10 @@ export function SkyBackground() {
 
       // Soft glow under the streak.
       const glow = ctx.createLinearGradient(headX, headY, tailX, tailY);
-      glow.addColorStop(0, rgba(lilac, 0.35 * alpha));
+      glow.addColorStop(0, rgba(lilac, 0.28 * alpha));
       glow.addColorStop(1, rgba(lilac, 0));
       ctx.strokeStyle = glow;
-      ctx.lineWidth = m.width * 4;
+      ctx.lineWidth = m.width * 5;
       ctx.beginPath();
       ctx.moveTo(headX, headY);
       ctx.lineTo(tailX, tailY);
@@ -205,7 +216,7 @@ export function SkyBackground() {
       ctx.stroke();
 
       // Glowing head.
-      const headR = m.width * 3.2;
+      const headR = m.width * 4;
       const head = ctx.createRadialGradient(headX, headY, 0, headX, headY, headR);
       head.addColorStop(0, rgba(starlight, 0.9 * alpha));
       head.addColorStop(1, rgba(starlight, 0));
@@ -288,6 +299,8 @@ export function SkyBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
+      {/* Slight blur, lower saturation and a small scale so the blurred
+          edges stay off screen: a calm sky, not a busy photo. */}
       <video
         ref={videoRef}
         poster={POSTER_SRC}
@@ -297,9 +310,12 @@ export function SkyBackground() {
         playsInline
         preload="auto"
         tabIndex={-1}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full scale-[1.04] object-cover blur-[2px] saturate-[0.65]"
       />
-      <div className="absolute inset-0 bg-[var(--sky-overlay)]" />
+      {/* Ink gradient: darker at the top and bottom, lighter in the middle. */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--sky-overlay-edge)_0%,var(--sky-overlay-mid)_38%,var(--sky-overlay-mid)_62%,var(--sky-overlay-edge)_100%)]" />
+      {/* Soft vignette at the edges. */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_120%_90%_at_50%_50%,transparent_55%,var(--sky-vignette)_100%)]" />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );

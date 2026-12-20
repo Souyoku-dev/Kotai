@@ -6,6 +6,7 @@ import { Footer } from "@/components/site/footer";
 import { PageTransition } from "@/components/site/page-transition";
 import { SkyBackground } from "@/components/site/sky-background";
 import { Preloader } from "@/components/site/preloader";
+import { SmoothScroll } from "@/components/site/smooth-scroll";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${bedog.variable} ${notoSansJP.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <SmoothScroll />
         <SkyBackground />
         <Preloader />
         <Header />

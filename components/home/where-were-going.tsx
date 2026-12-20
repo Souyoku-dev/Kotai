@@ -1,4 +1,4 @@
-import { BODY, GLASS_CARD, HomeSection } from "./home-section";
+import { BODY, FEATURE_CARD, HomeSection, RevealLi, RevealList } from "./home-section";
 
 const NEXT = [
   { title: "Discover mode", body: "Fly from planet to planet and ask about whatever you land on." },
@@ -9,10 +9,15 @@ const NEXT = [
 
 export function WhereWereGoing() {
   return (
-    <HomeSection id="where-were-going" title="Where we're going">
-      <ul className="mt-12 grid grid-cols-4 gap-6 max-lg:grid-cols-2 max-md:mt-8 max-md:grid-cols-1 max-md:gap-4">
+    <HomeSection
+      id="where-were-going"
+      eyebrow="Roadmap"
+      title="Where we're going"
+      subtext="What we want KŌTAI to do next."
+    >
+      <RevealList className="mt-12 grid grid-cols-4 gap-6 max-lg:grid-cols-2 max-md:mt-8 max-md:grid-cols-1 max-md:gap-4">
         {NEXT.map((item) => (
-          <li key={item.title} className={`${GLASS_CARD} flex flex-col gap-4 p-7 max-md:p-6`}>
+          <RevealLi key={item.title} className={`${FEATURE_CARD} flex flex-col gap-4 p-7 max-md:p-6`}>
             <span className="self-start rounded-full border border-[color-mix(in_srgb,var(--peach)_45%,transparent)] px-2.5 py-0.5 font-mono text-[10px] tracking-[0.18em] text-[var(--peach)] uppercase">
               Coming next
             </span>
@@ -20,9 +25,9 @@ export function WhereWereGoing() {
               {item.title}
             </h3>
             <p className={`${BODY} text-[16px]`}>{item.body}</p>
-          </li>
+          </RevealLi>
         ))}
-      </ul>
+      </RevealList>
     </HomeSection>
   );
 }

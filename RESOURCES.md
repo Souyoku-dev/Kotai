@@ -30,3 +30,5 @@ Every collected item, logged when added. Copy the matching line into the hackath
 | Kármán line 100 km (reference value) | lib/agents/charter.ts | https://en.wikipedia.org/wiki/K%C3%A1rm%C3%A1n_line | CC BY-SA 4.0 | 2026-12-20 |
 | YouTube thumbnails (i.ytimg.com) and youtube-nocookie embed | components/explore/explore-media.tsx | https://developers.google.com/youtube/player_parameters | YouTube Terms of Service | 2026-12-20 |
 | NASA Image and Video Library thumbnails | components/explore/explore-media.tsx | https://images.nasa.gov | NASA media guidelines (mostly public domain) | 2026-12-20 |
+| lenis (smooth scroll) | components/site/smooth-scroll.tsx | https://github.com/darkroomengineering/lenis | MIT | 2026-12-20 |
+| shadcn/ui Card, Badge, Accordion, Separator (base-nova, Base UI) | components/ui/ | https://ui.shadcn.com | MIT | 2026-12-20 |

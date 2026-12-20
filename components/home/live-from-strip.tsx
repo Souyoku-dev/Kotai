@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { HomeSection, LABEL } from "./home-section";
+import { HomeSection, RevealItem } from "./home-section";
 
 const SOURCES = [
   "NASA NeoWs",
@@ -35,14 +35,17 @@ export function LiveFromStrip() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <HomeSection id="live-from">
-      <h2 id="live-from-heading" className={`${LABEL} font-normal tracking-[0.2em]`} style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
-        Live from
-      </h2>
+    <HomeSection
+      id="live-from"
+      eyebrow="Live from"
+      title="Public space data, read live"
+      subtext="Every answer is built from these sources at the moment you ask."
+    >
+      <RevealItem className="mt-10 max-md:mt-8">
       {shouldReduceMotion ? (
         <ul
           aria-labelledby="live-from-heading"
-          className="mt-5 flex flex-wrap gap-x-6 gap-y-3 font-mono text-[14px] tracking-[0.12em] text-[color-mix(in_srgb,var(--starlight)_80%,transparent)] uppercase"
+          className="flex flex-wrap gap-x-6 gap-y-3 font-mono text-[14px] tracking-[0.12em] text-[color-mix(in_srgb,var(--starlight)_80%,transparent)] uppercase"
         >
           {SOURCES.map((source, index) => (
             <li key={source} className="flex items-center gap-6">
@@ -57,7 +60,7 @@ export function LiveFromStrip() {
         </ul>
       ) : (
         <div
-          className="mt-5 overflow-hidden border-y border-[color-mix(in_srgb,var(--starlight)_12%,transparent)] py-5 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]"
+          className="glass overflow-hidden rounded-2xl border-[color-mix(in_srgb,var(--starlight)_12%,transparent)] py-5 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]"
           aria-labelledby="live-from-heading"
           role="region"
         >
@@ -71,6 +74,7 @@ export function LiveFromStrip() {
           </motion.div>
         </div>
       )}
+      </RevealItem>
     </HomeSection>
   );
 }

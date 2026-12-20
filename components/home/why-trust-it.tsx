@@ -1,4 +1,4 @@
-import { BODY, GLASS_CARD, HomeSection, LABEL } from "./home-section";
+import { BODY, GLASS_CARD, HomeSection, LABEL, RevealItem, RevealLi, RevealList } from "./home-section";
 
 const POINTS = [
   "The AI never types a number.",
@@ -11,8 +11,13 @@ const NUMBER =
 
 export function WhyTrustIt() {
   return (
-    <HomeSection id="why-trust-it" title="Why you can trust it">
-      <div className="mt-12 grid grid-cols-2 items-start gap-12 max-lg:grid-cols-1 max-md:mt-8 max-md:gap-8">
+    <HomeSection
+      id="why-trust-it"
+      eyebrow="Verified"
+      title="Why you can trust it"
+      subtext="Numbers come from code and their source, never from the AI."
+    >
+      <RevealItem className="mt-12 grid grid-cols-2 items-start gap-12 max-lg:grid-cols-1 max-md:mt-8 max-md:gap-8">
         {/* Static mock of an answer with one source popover open */}
         <figure className={`${GLASS_CARD} p-8 max-md:p-6`}>
           <figcaption className={LABEL}>Example answer</figcaption>
@@ -49,17 +54,17 @@ export function WhyTrustIt() {
           </div>
         </figure>
 
-        <ol className="flex flex-col gap-6">
+        <RevealList ordered className={`${GLASS_CARD} flex flex-col gap-6 p-8 max-md:p-6`}>
           {POINTS.map((point, index) => (
-            <li key={point} className="flex items-start gap-5">
+            <RevealLi key={point} className="flex items-start gap-5">
               <span className="mt-1 font-mono text-[13px] text-[var(--verified)]">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <p className={`${BODY} text-[var(--starlight)]`}>{point}</p>
-            </li>
+            </RevealLi>
           ))}
-        </ol>
-      </div>
+        </RevealList>
+      </RevealItem>
     </HomeSection>
   );
 }
