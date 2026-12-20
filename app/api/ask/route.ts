@@ -1,0 +1,185 @@
+
+import { NextRequest, NextResponse } from "next/server";
+import { runGuide } from "@/lib/agents/guide";
+import { runFetcher } from "@/lib/agents/fetcher";
+import { runExplainer, suggestFollowUps } from "@/lib/agents/explainer";
+import { checkAnswer, templateAnswer } from "@/lib/agents/checker";
+import type { Fact } from "@/lib/sources/types";
+import type { Step, AskResponse } from "@/lib/mock/ask";
+
+export const runtime = "nodejs";
+
+const rateLimits = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (rateLimits.get(ip) ?? []).filter(
+    (time) => now - time < 60_000
+  );
+
+  if (recent.length >= 10) {
+    rateLimits.set(ip, recent);
+    return true;
+  }
+
+  recent.push(now);
+  rateLimits.set(ip, recent);
+  return false;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const question = body?.question;
+
+    if (
+      typeof question !== "string" ||
+      question.trim().length < 1 ||
+      question.length > 300
+    ) {
+      return NextResponse.json(
+        { error: "Question must be between 1 and 300 characters." },
+        { status: 400 }
+      );
+    }
+
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+      || "unknown";
+
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Rate limit exceeded. Try again later." },
+        { status: 429 }
+      );
+    }
+
+    const steps: Step[] = [];
+    let model = "unknown";
+    let facts: Fact[] = [];
+
+    const guideStart = Date.now();
+    const guide = await runGuide(question);
+
+    steps.push({
+      agent: "Guide",
+      status: "done",
+      note: guide.inScope
+        ? `Selected topics: ${guide.topics.join(", ")}.`
+        : "Question is outside supported topics.",
+      ms: Date.now() - guideStart,
+    });
+
+    const followUps = suggestFollowUps(question, guide.topics);
+
+    if (!guide.inScope) {
+      const response: AskResponse = {
+        answer:
+          "I can answer about the ISS, asteroids, rocket launches and NASA's picture of the day.",
+        facts: [],
+        steps,
+        verified: true,
+        followUps,
+        model,
+      };
+
+      return NextResponse.json(response);
+    }
+
+    const fetchStart = Date.now();
+    const fetched = await runFetcher(guide.topics);
+    facts = fetched.facts;
+
+    steps.push({
+      agent: "Fetcher",
+      status: "done",
+      note: `Retrieved ${facts.length} facts. Failed sources: ${
+        fetched.failedSources.length
+          ? fetched.failedSources.join(", ")
+          : "none"
+      }.`,
+      ms: Date.now() - fetchStart,
+    });
+
+    if (facts.length === 0) {
+      const response: AskResponse = {
+        answer: templateAnswer([]),
+        facts: [],
+        steps,
+        verified: false,
+        followUps,
+        model,
+      };
+
+      return NextResponse.json(response);
+    }
+
+    const explain = async (feedback?: string) => {
+      const start = Date.now();
+      const result = await runExplainer(question, facts, feedback);
+      model = result.model;
+
+      steps.push({
+        agent: "Explainer",
+        status: feedback ? "retry" : "done",
+        note: feedback
+          ? "Retried answer using checker feedback."
+          : "Generated student-friendly answer.",
+        ms: Date.now() - start,
+      });
+
+      return result.answer;
+    };
+
+    let answer = await explain();
+    let checkStart = Date.now();
+    let check = checkAnswer(answer, facts);
+
+    steps.push({
+      agent: "Checker",
+      status: check.ok ? "done" : "rejected",
+      note: check.ok
+        ? "Answer passed verification."
+        : check.reason,
+      ms: Date.now() - checkStart,
+    });
+
+    if (!check.ok) {
+      answer = await explain(check.reason);
+      checkStart = Date.now();
+      check = checkAnswer(answer, facts);
+
+      steps.push({
+        agent: "Checker",
+        status: check.ok ? "done" : "rejected",
+        note: check.ok
+          ? "Retry passed verification."
+          : check.reason,
+        ms: Date.now() - checkStart,
+      });
+    }
+
+    const verified = check.ok;
+
+    if (!verified) {
+      answer = templateAnswer(facts);
+    }
+
+    const response: AskResponse = {
+      answer,
+      facts,
+      steps,
+      verified,
+      followUps,
+      model,
+    };
+
+    return NextResponse.json(response);
+  } catch (error) {
+    console.error("Ask API error:", error);
+
+    return NextResponse.json(
+      { error: "Internal server error." },
+      { status: 500 }
+    );
+  }
+}
