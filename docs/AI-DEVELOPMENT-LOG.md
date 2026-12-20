@@ -226,3 +226,11 @@ Times are IST (UTC+05:30).
 - Issues and fixes: The Fetcher's 14-facts-per-source cap cuts the "biggest" asteroid's speed and diameter, so the speed chart shows two bars; left as is (cap not part of this task). Added small optional fields to the chart types (`highlight` on bars, `isro` on timeline items, `mediaType` on image) so the UI doesn't guess from text.
 - Iteration / what we changed after review: None yet.
 - Sources: recharts (npm, MIT, recharts.org). Moon's average distance 384,400 km is a standard NASA figure, shown as a labelled constant.
+### 17:13 · Wider navbar, remove side art, pixel clouds footer (Harshita, fix/nav-art-footer)
+- Goal: Widen the desktop navbar pill with more gap between links, disable decorative side art without editing page files, delete unused assets, and add crisp pixel-art clouds behind the footer.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Update `header.tsx` (`max-w-[1120px]`, `gap-10` between desktop links), make `SideArt` return `null` and delete `astronaut.png`, `b2-bloom.png`, `a6-nebula.png`, `b5-black-hole.png` from `public/assets/`, and place `footer-cloud.png` behind the footer content (scaled to `112%` width anchored bottom-left to crop the bottom-right sparkle, top fade mask `0%`–`40%`, `image-rendering: pixelated`, `alt=""`, `aria-hidden`).
+- Result: Updated `components/site/header.tsx`, `components/site/side-art.tsx`, and `components/site/footer.tsx`; deleted the 4 unused PNGs from `public/assets/`.
+- Test / verification: `npm run build` passed (10/10 routes, TypeScript passed).
+- Issues and fixes: The asset in `public/assets/` is named `footer-cloud.png` (singular), so `footer.tsx` references `/assets/footer-cloud.png`.
+- Iteration / what we changed after review: None yet.

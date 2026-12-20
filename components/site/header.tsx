@@ -172,7 +172,7 @@ export function Header() {
       className="font-sans pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-center px-4"
     >
       <motion.div
-        className="pointer-events-auto w-full max-w-[880px] origin-top"
+        className="pointer-events-auto w-full max-w-[1120px] origin-top"
         animate={{
           scale: !prefersReducedMotion && isScrolled ? 0.94 : 1,
         }}
@@ -330,7 +330,7 @@ export function Header() {
           <nav
             aria-label="Main"
             onMouseLeave={() => setHoveredState(null)}
-            className="relative z-10 hidden items-center gap-1 md:flex"
+            className="relative z-10 hidden items-center gap-10 md:flex"
           >
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
