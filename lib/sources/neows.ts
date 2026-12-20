@@ -38,7 +38,7 @@ interface NeoFeed {
 }
 
 // One request per window per hour, shared by the facts and the chart series.
-function loadNeoFeed(): Promise<NeoFeed> {
+export function loadNeoFeed(): Promise<NeoFeed> {
   const key = process.env.NASA_API_KEY;
   if (!key) return Promise.reject(new Error("NASA_API_KEY is not set"));
 
