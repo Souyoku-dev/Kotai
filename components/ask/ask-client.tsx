@@ -10,6 +10,7 @@ import {
   type Step,
 } from "@/lib/mock/ask";
 import { FactChip } from "@/components/ask/fact-chip";
+import { AnswerCharts } from "@/components/ask/answer-charts";
 import { SideArt } from "@/components/site/side-art";
 
 const AGENTS: Step["agent"][] = ["Guide", "Fetcher", "Explainer", "Checker"];
@@ -67,6 +68,8 @@ function AnswerCard({
           ✓ Every number verified by the Checker
         </p>
       ) : null}
+
+      <AnswerCharts charts={response.charts} facts={response.facts} />
 
       {response.followUps.length > 0 ? (
         <div className="mt-4 flex flex-wrap gap-2">

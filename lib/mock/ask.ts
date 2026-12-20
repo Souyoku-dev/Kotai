@@ -1,3 +1,5 @@
+import type { Chart } from "@/lib/agents/charter";
+
 export type Fact = {
   id: string;
   label: string;
@@ -9,7 +11,7 @@ export type Fact = {
 };
 
 export type Step = {
-  agent: "Guide" | "Fetcher" | "Explainer" | "Checker";
+  agent: "Guide" | "Fetcher" | "Explainer" | "Checker" | "Charter";
   status: "done" | "rejected" | "retry";
   note: string;
   ms: number;
@@ -22,6 +24,7 @@ export type AskResponse = {
   verified: boolean;
   followUps: string[];
   model: string;
+  charts?: Chart[];
 };
 
 export const STARTER_QUESTIONS = [
@@ -195,6 +198,18 @@ const ASTEROID_RESPONSE: AskResponse = {
       status: "done",
       note: "All 4 values and units verified against source records.",
       ms: 149,
+    },
+  ],
+  charts: [
+    {
+      kind: "bar",
+      title: "Miss distance this week (SAMPLE)",
+      unit: "km",
+      source: "NASA JPL NeoWs (SAMPLE)",
+      bars: [
+        { label: "Closest: 2026 XQ4 (SAMPLE)", value: 1120000, factId: "F1", highlight: true },
+        { label: "Moon's distance (constant)", value: 384400, factId: "constant:moon-distance" },
+      ],
     },
   ],
   verified: true,

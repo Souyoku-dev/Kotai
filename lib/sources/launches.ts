@@ -29,6 +29,12 @@ function formatDate(iso: string | null | undefined): string {
   });
 }
 
+function isoDate(iso: string | null | undefined): string | undefined {
+  if (!iso) return undefined;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+
 export async function fetchLaunches(): Promise<Fact[]> {
   const url = `${launchesBase()}/launch/upcoming/?limit=10`;
 
@@ -73,6 +79,7 @@ export async function fetchLaunches(): Promise<Fact[]> {
       id: `B-launch-${L}-date`,
       label: `Launch ${L} date`,
       value: formatDate(l?.net),
+      rawDate: isoDate(l?.net),
       source: "The Space Devs",
       url,
       fetchedAt: now,
@@ -117,6 +124,7 @@ export async function fetchLaunches(): Promise<Fact[]> {
       id: "B-isro-date",
       label: "Next ISRO launch date",
       value: formatDate(isro?.net),
+      rawDate: isoDate(isro?.net),
       source: "The Space Devs",
       url,
       fetchedAt: now,

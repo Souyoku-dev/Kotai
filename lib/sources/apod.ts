@@ -79,5 +79,24 @@ export async function fetchApod(): Promise<Fact[]> {
     });
   }
 
+  // Image (or video) itself, so the UI can show it. Video keeps its link.
+  // Added after the existing facts so their F-numbers don't move.
+  const mediaType =
+    data.media_type === "video" ? "video" : data.media_type === "image" ? "image" : null;
+  const mediaUrl = String(
+    (mediaType === "video" ? data.url : data.url ?? data.hdurl) ?? ""
+  ).trim();
+  if (mediaType && /^https?:\/\//.test(mediaUrl)) {
+    facts.push({
+      id: "B-apod-image",
+      label: "Picture of the day image",
+      value: mediaUrl,
+      mediaType,
+      source: "NASA APOD",
+      url: PUBLIC_URL,
+      fetchedAt: now,
+    });
+  }
+
   return facts;
 }
