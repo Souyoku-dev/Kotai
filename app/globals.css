@@ -67,6 +67,16 @@
   --last-light: #FF9B5E;
   --ink: #111111;
   --sky-overlay: color-mix(in srgb, var(--ink) 45%, transparent);
+  /* Sky background: ink gradient (darker top and bottom) and edge vignette. */
+  --sky-overlay-edge: color-mix(in srgb, var(--ink) 78%, transparent);
+  --sky-overlay-mid: color-mix(in srgb, var(--ink) 38%, transparent);
+  --sky-vignette: color-mix(in srgb, var(--ink) 70%, transparent);
+  /* Glass panels that sit on the sky where text needs contrast. */
+  --glass-bg: color-mix(in srgb, var(--ink) 58%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--ink) 74%, transparent);
+  --glass-border: color-mix(in srgb, var(--starlight) 12%, transparent);
+  --glass-border-hover: color-mix(in srgb, var(--twilight-lilac) 45%, transparent);
+  --glass-glow: color-mix(in srgb, var(--violet-dusk) 40%, transparent);
 
   --background: color-mix(in srgb, var(--ink) 85%, var(--dusk-blue));
   --foreground: var(--starlight);
@@ -130,6 +140,21 @@
   }
 }
 
+/* Frosted glass panel for text over the sky. */
+@utility glass {
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+}
+
+@utility glass-strong {
+  background-color: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+
 @keyframes side-art-float {
   0%,
   100% {
@@ -166,5 +191,30 @@
 @media (prefers-reduced-motion: reduce) {
   .cosmic-border-spin {
     animation: none;
+  }
+}
+
+/* Ask page typing indicator: three dots that rise in turn. */
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: typing-dot 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot {
+    animation: none;
+    opacity: 0.8;
   }
 }
