@@ -13,3 +13,25 @@ export interface Fact {
 }
 
 export type Topic = "iss" | "asteroids" | "launches" | "apod";
+
+// Chart-only data. Never shown to the Explainer and never put into an answer:
+// the Charter uses it to draw charts beside a verified answer.
+export interface TrackPoint {
+  t: string; // ISO time of the position
+  lat: number;
+  lon: number;
+  altitudeKm: number;
+  speedKmh: number;
+}
+
+interface SeriesBase {
+  source: string;
+  url: string; // PUBLIC url only
+  fetchedAt: string;
+}
+
+export type CountKey = "neo-per-day" | "neo-hazard" | "launch-providers";
+
+export type Series =
+  | (SeriesBase & { kind: "iss-track"; points: TrackPoint[] })
+  | (SeriesBase & { kind: "counts"; key: CountKey; items: { label: string; value: number }[] });

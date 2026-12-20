@@ -1,5 +1,6 @@
 // lib/sources/neows.ts
-import type { Fact } from "./types";
+import type { Fact, Series } from "./types";
+import { cached } from "./cache";
 
 const TIMEOUT_MS = 8000;
 const PUBLIC_URL = "https://api.nasa.gov/#neows";
@@ -31,29 +32,38 @@ interface RawNeo {
   } | null;
 }
 
-export async function fetchAsteroids(): Promise<Fact[]> {
+interface NeoFeed {
+  element_count?: number;
+  near_earth_objects?: Record<string, RawNeo[]>;
+}
+
+// One request per window per hour, shared by the facts and the chart series.
+function loadNeoFeed(): Promise<NeoFeed> {
   const key = process.env.NASA_API_KEY;
-  if (!key) throw new Error("NASA_API_KEY is not set");
+  if (!key) return Promise.reject(new Error("NASA_API_KEY is not set"));
 
   const { start, end } = windowForward();
-  // The key lives in this URL only — never in any fact.
-  const requestUrl =
-    `https://api.nasa.gov/neo/rest/v1/feed` +
-    `?start_date=${start}&end_date=${end}&api_key=${key}`;
+  return cached(`neows:${start}:${end}`, 3_600_000, async () => {
+    // The key lives in this URL only — never in any fact.
+    const requestUrl =
+      `https://api.nasa.gov/neo/rest/v1/feed` +
+      `?start_date=${start}&end_date=${end}&api_key=${key}`;
 
-  const res = await fetch(requestUrl, {
-    next: { revalidate: 3600 }, // 1 h
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    const res = await fetch(requestUrl, {
+      next: { revalidate: 3600 }, // 1 h
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`NeoWs source failed: HTTP ${res.status}`);
+    return (await res.json()) as NeoFeed;
   });
-  if (!res.ok) throw new Error(`NeoWs source failed: HTTP ${res.status}`);
+}
 
-  const data = await res.json();
+export async function fetchAsteroids(): Promise<Fact[]> {
+  const data = await loadNeoFeed();
   const fmt = new Intl.NumberFormat("en-IN");
   const now = new Date().toISOString();
 
-  const objects = Object.values(
-    (data.near_earth_objects ?? {}) as Record<string, RawNeo[]>
-  ).flat();
+  const objects = Object.values(data.near_earth_objects ?? {}).flat();
   const hazardousCount = objects.filter(
     (o) => o?.is_potentially_hazardous_asteroid === true
   ).length;
@@ -188,4 +198,39 @@ export async function fetchAsteroids(): Promise<Fact[]> {
   });
 
   return facts;
+}
+
+// ---- Chart series from the same feed: count per day, hazardous vs not ----
+export async function fetchAsteroidSeries(): Promise<Series[]> {
+  const data = await loadNeoFeed();
+  const fetchedAt = new Date().toISOString();
+  const byDay = data.near_earth_objects ?? {};
+  const days = Object.keys(byDay)
+    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort();
+  const all = days.flatMap((d) => byDay[d] ?? []);
+  const hazardous = all.filter((o) => o?.is_potentially_hazardous_asteroid === true).length;
+
+  const base = { source: "NASA NeoWs", url: PUBLIC_URL, fetchedAt };
+  const series: Series[] = [];
+  if (days.length > 0) {
+    series.push({
+      ...base,
+      kind: "counts",
+      key: "neo-per-day",
+      items: days.map((d) => ({ label: d, value: (byDay[d] ?? []).length })),
+    });
+  }
+  if (all.length > 0) {
+    series.push({
+      ...base,
+      kind: "counts",
+      key: "neo-hazard",
+      items: [
+        { label: "Potentially hazardous", value: hazardous },
+        { label: "Not hazardous", value: all.length - hazardous },
+      ],
+    });
+  }
+  return series;
 }
