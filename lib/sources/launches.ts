@@ -1,5 +1,6 @@
 // lib/sources/launches.ts
-import type { Fact } from "./types";
+import type { Fact, Series } from "./types";
+import { cached } from "./cache";
 
 const TIMEOUT_MS = 8000;
 
@@ -35,16 +36,25 @@ function isoDate(iso: string | null | undefined): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
-export async function fetchLaunches(): Promise<Fact[]> {
+interface LaunchList {
+  results?: RawLaunch[];
+}
+
+// One request per 30 minutes, shared by the facts and the chart series.
+function loadLaunches(): Promise<{ url: string; data: LaunchList }> {
   const url = `${launchesBase()}/launch/upcoming/?limit=10`;
-
-  const res = await fetch(url, {
-    next: { revalidate: 1800 }, // 30 min — mandatory against 15 req/hour keyless limit
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+  return cached(`launches:${url}`, 1_800_000, async () => {
+    const res = await fetch(url, {
+      next: { revalidate: 1800 }, // 30 min — mandatory against 15 req/hour keyless limit
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`Launches source failed: HTTP ${res.status}`);
+    return { url, data: (await res.json()) as LaunchList };
   });
-  if (!res.ok) throw new Error(`Launches source failed: HTTP ${res.status}`);
+}
 
-  const data = await res.json();
+export async function fetchLaunches(): Promise<Fact[]> {
+  const { url, data } = await loadLaunches();
   const now = new Date().toISOString();
   const results: RawLaunch[] = data.results ?? [];
   const facts: Fact[] = [];
@@ -141,4 +151,28 @@ export async function fetchLaunches(): Promise<Fact[]> {
   }
 
   return facts;
+}
+
+// ---- Chart series from the same response: launches per provider in the next 10 ----
+export async function fetchLaunchSeries(): Promise<Series[]> {
+  const { url, data } = await loadLaunches();
+  const counts = new Map<string, number>();
+  for (const l of (data.results ?? []).slice(0, 10)) {
+    const name = String(l?.launch_service_provider?.name ?? "Unknown provider");
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  if (counts.size === 0) return [];
+  const items = [...counts.entries()]
+    .map(([label, value]) => ({ label, value }))
+    .sort((x, y) => y.value - x.value || x.label.localeCompare(y.label));
+  return [
+    {
+      kind: "counts",
+      key: "launch-providers",
+      items,
+      source: "The Space Devs",
+      url,
+      fetchedAt: new Date().toISOString(),
+    },
+  ];
 }

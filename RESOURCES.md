@@ -21,3 +21,12 @@ Every collected item, logged when added. Copy the matching line into the hackath
 | @react-three/postprocessing | lab | https://github.com/pmndrs/react-postprocessing | MIT | 2026-12-19 |
 | postprocessing | lab | https://github.com/pmndrs/postprocessing | Zlib | 2026-12-19 |
 | Chroma Blur Transition | components/smoothui | https://smoothui.dev/docs/components/chroma-blur-transition | MIT | 2026-12-18 |
+| world-atlas (land-110m, Natural Earth data) | components/ask/world-map.tsx | https://github.com/topojson/world-atlas | ISC (data: Natural Earth, public domain) | 2026-12-20 |
+| topojson-client | components/ask/world-map.tsx | https://github.com/topojson/topojson-client | ISC | 2026-12-20 |
+| wheretheiss.at positions API (ISS ground track) | lib/sources/iss.ts | https://wheretheiss.at/w/developer | free public API | 2026-12-20 |
+| Earth–Moon distance 384,400 km (reference value) | lib/agents/charter.ts | https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html | US Gov, public domain | 2026-12-20 |
+| Speed of sound 1,235 km/h, air at 20 °C (reference value) | lib/agents/charter.ts | https://en.wikipedia.org/wiki/Speed_of_sound | CC BY-SA 4.0 | 2026-12-20 |
+| Passenger jet cruise ~900 km/h (reference value) | lib/agents/charter.ts | https://en.wikipedia.org/wiki/Cruise_(aeronautics) | CC BY-SA 4.0 | 2026-12-20 |
+| Kármán line 100 km (reference value) | lib/agents/charter.ts | https://en.wikipedia.org/wiki/K%C3%A1rm%C3%A1n_line | CC BY-SA 4.0 | 2026-12-20 |
+| YouTube thumbnails (i.ytimg.com) and youtube-nocookie embed | components/explore/explore-media.tsx | https://developers.google.com/youtube/player_parameters | YouTube Terms of Service | 2026-12-20 |
+| NASA Image and Video Library thumbnails | components/explore/explore-media.tsx | https://images.nasa.gov | NASA media guidelines (mostly public domain) | 2026-12-20 |

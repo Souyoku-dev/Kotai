@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   STARTER_QUESTIONS,
@@ -14,6 +14,12 @@ import { AnswerCharts } from "@/components/ask/answer-charts";
 import { SideArt } from "@/components/site/side-art";
 
 const AGENTS: Step["agent"][] = ["Guide", "Fetcher", "Explainer", "Checker"];
+
+// Space kept clear above and below the conversation. The fixed navbar ends
+// 80px from the top (top-5 + 60px pill); the sticky chat box takes about 60px
+// plus its 16px offset from the bottom. Each gets 16px of breathing room.
+const NAV_CLEARANCE = "96px";
+const CHAT_CLEARANCE = "96px";
 
 type Message =
   | { id: string; role: "user"; text: string }
@@ -36,16 +42,19 @@ function AnswerCard({
   response,
   onSelectFollowUp,
   disabled,
+  anchorId,
 }: {
   response: AskResponse;
   onSelectFollowUp: (question: string) => void;
   disabled: boolean;
+  anchorId?: string;
 }) {
   const [logOpen, setLogOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
   return (
     <motion.div
+      id={anchorId}
       initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
       animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
@@ -69,7 +78,7 @@ function AnswerCard({
         </p>
       ) : null}
 
-      <AnswerCharts charts={response.charts} facts={response.facts} />
+      <AnswerCharts charts={response.charts} />
 
       {response.followUps.length > 0 ? (
         <div className="mt-4 flex flex-wrap gap-2">
@@ -189,11 +198,28 @@ export function AskClient() {
     return () => clearInterval(interval);
   }, [loading]);
 
+  // Keep answers clear of the fixed navbar and the sticky chat box: the page
+  // scrolls with padding equal to both, so scrollIntoView never lands under them.
   useEffect(() => {
-    endRef.current?.scrollIntoView({
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-      block: "end",
-    });
+    const root = document.documentElement;
+    const { scrollPaddingTop, scrollPaddingBottom } = root.style;
+    root.style.scrollPaddingTop = NAV_CLEARANCE;
+    root.style.scrollPaddingBottom = CHAT_CLEARANCE;
+    return () => {
+      root.style.scrollPaddingTop = scrollPaddingTop;
+      root.style.scrollPaddingBottom = scrollPaddingBottom;
+    };
+  }, []);
+
+  useEffect(() => {
+    const behavior = prefersReducedMotion ? "auto" : "smooth";
+    const last = messages[messages.length - 1];
+    // A new answer is shown from its first line; otherwise follow the end.
+    if (!loading && last?.role === "assistant") {
+      document.getElementById(`answer-${last.id}`)?.scrollIntoView({ behavior, block: "start" });
+      return;
+    }
+    endRef.current?.scrollIntoView({ behavior, block: "end" });
   }, [messages, loading, prefersReducedMotion]);
 
   async function submitQuestion(raw: string) {
@@ -364,7 +390,10 @@ export function AskClient() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-[1360px] flex-col px-5 pt-28 pb-8 md:px-6 lg:px-12">
+    <div
+      className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-[1360px] flex-col px-5 pt-[var(--ask-nav-clearance)] pb-8 md:px-6 lg:px-12"
+      style={{ "--ask-nav-clearance": NAV_CLEARANCE } as CSSProperties}
+    >
       <div className="mx-auto flex w-full max-w-[820px] flex-1 flex-col">
         <header className="mb-8 text-center">
           <h1
@@ -410,6 +439,7 @@ export function AskClient() {
               ) : (
                 <AnswerCard
                   key={message.id}
+                  anchorId={`answer-${message.id}`}
                   response={message.response}
                   onSelectFollowUp={(q) => void submitQuestion(q)}
                   disabled={loading}

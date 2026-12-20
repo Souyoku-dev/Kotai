@@ -68,7 +68,9 @@ async function youtube(name: string, channelId: string): Promise<ExploreItem[]> 
   const xml = await res.text();
   const entries = xml.split("<entry>").slice(1);
   return entries.map((e) => {
-    const vid = pick(e, /<yt:videoId>([^<]+)<\/yt:videoId>/);
+    const rawId = pick(e, /<yt:videoId>([^<]+)<\/yt:videoId>/);
+    // Only a plain 11-character id is used to build thumbnail and player URLs.
+    const vid = /^[A-Za-z0-9_-]{11}$/.test(rawId) ? rawId : "";
     const title = pick(e, /<title>([^<]*)<\/title>/);
     const desc = pick(e, /<media:description>([\s\S]*?)<\/media:description>/);
     return {
@@ -77,6 +79,9 @@ async function youtube(name: string, channelId: string): Promise<ExploreItem[]> 
       title: clip(title, 160),
       source: `${name} YouTube`,
       url: `https://www.youtube.com/watch?v=${vid}`,
+      thumbnail: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+      videoId: vid,
+      credit: `${name} on YouTube`,
       date: pick(e, /<published>([^<]+)<\/published>/),
       description: clip(desc) || `A video from ${name}.`,
       tags: Array.from(new Set([...(name === "ISRO" || name === "NASA" ? [name] : []), ...tagsFor(`${title} ${desc}`)])),
@@ -84,7 +89,29 @@ async function youtube(name: string, channelId: string): Promise<ExploreItem[]> 
   }).filter((i) => i.id !== "yt-" && i.date);
 }
 
-interface NasaImg { data?: { nasa_id: string; title: string; description?: string; date_created: string }[] }
+interface NasaImg {
+  data?: {
+    nasa_id: string;
+    title: string;
+    description?: string;
+    date_created: string;
+    photographer?: string;
+    secondary_creator?: string;
+    center?: string;
+  }[];
+  links?: { href?: string; render?: string }[];
+}
+
+// The API's preview link, kept only when it is an https image on NASA's asset host.
+function nasaThumb(href: unknown): string | undefined {
+  if (typeof href !== "string") return undefined;
+  try {
+    const u = new URL(href);
+    return u.protocol === "https:" && u.hostname === "images-assets.nasa.gov" ? u.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 async function nasaImages(): Promise<ExploreItem[]> {
   const year = new Date().getFullYear() - 1;
@@ -94,6 +121,8 @@ async function nasaImages(): Promise<ExploreItem[]> {
   return (data.collection?.items ?? []).flatMap((it) => {
     const d = it.data?.[0];
     if (!d) return [];
+    const credit = [d.photographer, d.secondary_creator].find((c) => typeof c === "string" && c.trim()) ??
+      (d.center ? `NASA ${d.center}` : "NASA");
     return [{
       id: `nasa-img-${d.nasa_id}`,
       type: "other" as const,
@@ -101,6 +130,8 @@ async function nasaImages(): Promise<ExploreItem[]> {
       title: clip(d.title, 160),
       source: "NASA Image Library",
       url: `https://images.nasa.gov/details/${encodeURIComponent(d.nasa_id)}`,
+      thumbnail: nasaThumb(it.links?.[0]?.href),
+      credit: clip(credit, 120),
       date: d.date_created,
       description: clip(d.description) || "An image from NASA's library.",
       tags: Array.from(new Set(["NASA", ...tagsFor(`${d.title} ${d.description ?? ""}`)])),

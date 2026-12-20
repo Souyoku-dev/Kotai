@@ -28,6 +28,9 @@ export interface ExploreItem {
   date: string; // ISO
   description: string;
   tags: string[];
+  thumbnail?: string; // https image on images-assets.nasa.gov or i.ytimg.com
+  videoId?: string; // YouTube id, played through youtube-nocookie.com
+  credit?: string;
 }
 
 export interface FetchExploreParams {

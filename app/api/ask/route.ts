@@ -5,7 +5,7 @@ import { runFetcher } from "@/lib/agents/fetcher";
 import { runExplainer, runKnowledge, suggestFollowUps } from "@/lib/agents/explainer";
 import { checkAnswer, templateAnswer } from "@/lib/agents/checker";
 import { buildCharts, type Chart } from "@/lib/agents/charter";
-import type { Fact } from "@/lib/sources/types";
+import type { Fact, Series } from "@/lib/sources/types";
 import type { Step, AskResponse } from "@/lib/mock/ask";
 
 
@@ -56,6 +56,7 @@ export async function POST(req: NextRequest) {
     const steps: Step[] = [];
     let model = "unknown";
     let facts: Fact[] = [];
+    let series: Series[] = [];
 
     const guideStart = Date.now();
     const guide = await runGuide(question);
@@ -111,6 +112,7 @@ export async function POST(req: NextRequest) {
     const fetchStart = Date.now();
     const fetched = await runFetcher(guide.topics);
     facts = fetched.facts;
+    series = fetched.series;
 
     steps.push({
       agent: "Fetcher",
@@ -191,7 +193,7 @@ export async function POST(req: NextRequest) {
     let charts: Chart[] = [];
     if (verified) {
       const chartStart = Date.now();
-      charts = buildCharts(guide.topics, facts);
+      charts = buildCharts(question, guide.topics, facts, series);
       steps.push({
         agent: "Charter",
         status: "done",
