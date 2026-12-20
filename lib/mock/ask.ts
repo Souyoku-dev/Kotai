@@ -205,7 +205,7 @@ const ASTEROID_RESPONSE: AskResponse = {
       kind: "bar",
       title: "Miss distance this week (SAMPLE)",
       unit: "km",
-      source: "NASA JPL NeoWs (SAMPLE)",
+      sources: [{ name: "NASA JPL NeoWs (SAMPLE)" }],
       bars: [
         { label: "Closest: 2026 XQ4 (SAMPLE)", value: 1120000, factId: "F1", highlight: true },
         { label: "Moon's distance (constant)", value: 384400, factId: "constant:moon-distance" },
