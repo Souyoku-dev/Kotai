@@ -192,3 +192,8 @@ Times are IST (UTC+05:30).
 - `npx tsc --noEmit`: zero errors after deleting the debug route.
 
 **Issue found:** the project's `cacheComponents` setting rejects `export const dynamic`, so it was removed from the debug route.
+
+### 09:45 · Fetcher part A (ChatGPT)
+- Built lib/sources/types.ts, iss.ts, neows.ts, lib/agents/fetcher.ts, temp app/api/debug-fetcher.
+- Merged feat/fetcher-part-b (launches, apod).
+- Checks: ISS, asteroids, launches pass; no api_key in output; no digits in labels. APOD failing: NASA 503 (service-side), retest later.
