@@ -32,3 +32,6 @@ Every collected item, logged when added. Copy the matching line into the hackath
 | NASA Image and Video Library thumbnails | components/explore/explore-media.tsx | https://images.nasa.gov | NASA media guidelines (mostly public domain) | 2026-12-20 |
 | lenis (smooth scroll) | components/site/smooth-scroll.tsx | https://github.com/darkroomengineering/lenis | MIT | 2026-12-20 |
 | shadcn/ui Card, Badge, Accordion, Separator (base-nova, Base UI) | components/ui/ | https://ui.shadcn.com | MIT | 2026-12-20 |
+| YouTube channel RSS feeds (NASA, ISRO, ESA, NASA JPL, SpaceX, Rocket Lab, ESO, Webb) | lib/explore/pool.ts | https://www.youtube.com/feeds/videos.xml?channel_id=UCLA_DiR1FfKNvjuUpBHmylQ | YouTube Terms of Service | 2026-12-20 |
+| Launch Library 2 upcoming launches (Explore cards) | lib/explore/pool.ts | https://thespacedevs.com/llapi | free public API, check terms | 2026-12-20 |
+| Spaceflight News API article images | lib/explore/pool.ts | https://spaceflightnewsapi.net | free public API, images belong to each news site | 2026-12-20 |

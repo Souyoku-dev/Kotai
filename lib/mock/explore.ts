@@ -1,7 +1,7 @@
 // Live feed comes from /api/explore; the sample items below are only a fallback.
 
 export type ExploreItemType = "article" | "video" | "other";
-export type ExploreSubtype = "gallery" | "report";
+export type ExploreSubtype = "gallery" | "report" | "launch";
 export type ExploreTimeRange = "7d" | "30d" | "1y" | "all";
 export type ExploreSort = "newest" | "oldest" | "relevant";
 
@@ -31,6 +31,9 @@ export interface ExploreItem {
   thumbnail?: string; // https image on images-assets.nasa.gov or i.ytimg.com
   videoId?: string; // YouTube id, played through youtube-nocookie.com
   credit?: string;
+  image?: string; // news: the article's own https image, shown unoptimised
+  place?: string; // launches: pad and location
+  status?: string; // launches: Launch Library status, e.g. "Go for Launch"
 }
 
 export interface FetchExploreParams {
@@ -280,7 +283,7 @@ function rangeToMs(range: ExploreTimeRange): number | null {
 let poolPromise: Promise<ExploreItem[]> | null = null;
 export let exploreIsLive = false;
 
-async function loadPool(): Promise<ExploreItem[]> {
+export async function loadPool(): Promise<ExploreItem[]> {
   if (!poolPromise) {
     poolPromise = fetch("/api/explore")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))

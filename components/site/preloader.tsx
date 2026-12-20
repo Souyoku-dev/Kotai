@@ -2,71 +2,73 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { markPreloaded } from "@/components/site/preloader-signal";
 
-const SESSION_KEY = "kotai_preloader_seen";
+// About 900 ms on screen, then a short fade. The CSS fallback in globals.css
+// (.preloader-cap) hides it by 1.5 s even if JavaScript is slow or fails.
+const SHOW_MS = 900;
+const SHOW_MS_REDUCED = 300;
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
+/**
+ * Shown on every full page load. It is mounted once in the root layout and
+ * starts visible in the server HTML, so it covers the first paint; client-side
+ * navigations keep the same instance and never show it again.
+ */
 export function Preloader() {
   const prefersReducedMotion = useReducedMotion();
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    try {
-      if (window.sessionStorage.getItem(SESSION_KEY) === "1") {
-        return;
-      }
-      window.sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      return;
-    }
-
-    const showId = window.setTimeout(() => {
-      setVisible(true);
-    }, 0);
-
-    const hideAfterMs = prefersReducedMotion ? 400 : 1100;
-    const hideId = window.setTimeout(() => {
-      setVisible(false);
-    }, hideAfterMs);
-
-    return () => {
-      window.clearTimeout(showId);
-      window.clearTimeout(hideId);
-    };
+    const hideId = window.setTimeout(
+      () => setVisible(false),
+      prefersReducedMotion ? SHOW_MS_REDUCED : SHOW_MS
+    );
+    return () => window.clearTimeout(hideId);
   }, [prefersReducedMotion]);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={markPreloaded}>
       {visible && (
         <motion.div
+          key="preloader"
           role="status"
           aria-label="Loading KŌTAI"
-          initial={{ opacity: 1 }}
+          initial={false}
           exit={{ opacity: 0 }}
-          transition={{ duration: prefersReducedMotion ? 0.15 : 0.35 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center"
+          transition={{
+            duration: prefersReducedMotion ? 0.15 : 0.4,
+            ease: EASE_OUT,
+          }}
+          className="preloader-cap fixed inset-0 z-[100] flex items-center justify-center"
           style={{ backgroundColor: "var(--ink)" }}
         >
-          <div className="relative flex h-44 w-44 items-center justify-center">
-            {!prefersReducedMotion && (
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 120 120"
-                className="absolute inset-0 h-full w-full -rotate-90"
-              >
-                <motion.circle
-                  cx="60"
-                  cy="60"
-                  r="54"
-                  fill="none"
-                  stroke="var(--twilight-lilac)"
-                  strokeWidth="1.25"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0, opacity: 0.9 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </svg>
-            )}
+          <motion.div
+            // The entry fade and scale is CSS (.preloader-mark), so it plays
+            // from the first paint, before scripts load. Motion handles the exit.
+            className="preloader-mark relative flex h-44 w-44 items-center justify-center"
+            initial={false}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 1.06 }}
+            transition={{ duration: 0.4, ease: EASE_OUT }}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 120 120"
+              className="absolute inset-0 h-full w-full -rotate-90 motion-reduce:hidden"
+            >
+              <motion.circle
+                cx="60"
+                cy="60"
+                r="54"
+                fill="none"
+                stroke="var(--twilight-lilac)"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0.9 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ duration: 0.8, ease: EASE_OUT }}
+              />
+            </svg>
             <span
               className="text-xl tracking-[0.14em] uppercase"
               style={{
@@ -77,7 +79,7 @@ export function Preloader() {
             >
               KŌTAI
             </span>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
