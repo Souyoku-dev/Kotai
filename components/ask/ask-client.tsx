@@ -205,7 +205,22 @@ export function AskClient() {
     setLiveAnnouncement("KŌTAI agents are working on your question.");
 
     try {
-      const response = await mockAsk(question);
+      let response: Awaited<ReturnType<typeof mockAsk>>;
+
+      try {
+        const apiResponse = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+
+        if (!apiResponse.ok) throw new Error("Ask API failed");
+
+        response = await apiResponse.json();
+      } catch {
+        response = await mockAsk(question);
+        response.model = `${response.model} SAMPLE`;
+      }
       const assistantId = `a-${++idCounter.current}`;
       setMessages((prev) => [
         ...prev,
