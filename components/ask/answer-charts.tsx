@@ -2,7 +2,7 @@
 
 // Charts under an answer: a compact row of preview tiles. A tile opens the
 // chart full screen in an overlay that sits above the navbar and the chat box.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Chart } from "@/lib/agents/charter";
@@ -196,7 +196,11 @@ function ChartOverlay({
 
 // ---------- preview tiles ----------
 
+const noopSubscribe = () => () => {};
+
 export function AnswerCharts({ charts }: { charts?: Chart[] }) {
+  // Portals only after hydration, so server and client markup match.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [open, setOpen] = useState<number | null>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const lastOpened = useRef(0);
@@ -243,7 +247,7 @@ export function AnswerCharts({ charts }: { charts?: Chart[] }) {
           </li>
         ))}
       </ul>
-      {typeof document !== "undefined"
+      {mounted
         ? createPortal(
             <AnimatePresence>
               {open !== null ? (
