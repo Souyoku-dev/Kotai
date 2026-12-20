@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { DotWordmark } from "@/components/site/dot-wordmark";
 
@@ -29,38 +28,9 @@ export function Footer() {
         color: "var(--starlight)",
       }}
     >
-      {/* Decorative full-bleed pixel-art cloud backdrop anchored bottom-left, scaled to crop bottom-right sparkle */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-full min-h-[100vh] overflow-hidden max-md:min-h-0"
-        style={{
-          maskImage: "linear-gradient(to bottom, transparent 0%, black 42%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0%, black 42%)",
-        }}
-      >
-        <div className="absolute bottom-0 left-0 h-[112%] w-[114%]">
-          <Image
-            src="/assets/footer-cloud.png"
-            alt=""
-            fill
-            sizes="114vw"
-            className="object-cover object-left-bottom"
-            style={{ imageRendering: "pixelated" }}
-          />
-        </div>
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to top, color-mix(in srgb, var(--ink) 52%, transparent) 0%, transparent 58%)",
-          }}
-        />
-      </div>
-
       {/* Top centred line */}
       <p
-        className="relative z-10 text-center text-xs font-medium uppercase"
+        className="text-center text-xs font-medium uppercase"
         style={{
           color: "var(--starlight)",
           fontFamily: "var(--font-display), var(--font-geist-sans), sans-serif",
@@ -71,13 +41,13 @@ export function Footer() {
       </p>
 
       {/* Middle third: large centred gooey dot-matrix wordmark */}
-      <div className="relative z-10 my-auto flex items-center justify-center py-8">
+      <div className="my-auto flex items-center justify-center py-8">
         <DotWordmark />
       </div>
 
       {/* Bottom area */}
       <div
-        className="relative z-10 flex flex-col gap-10 max-md:gap-8"
+        className="flex flex-col gap-10 max-md:gap-8"
         style={{ color: "var(--starlight)" }}
       >
         <div className="flex items-end justify-between gap-12 max-md:flex-col max-md:items-start max-md:gap-8">
