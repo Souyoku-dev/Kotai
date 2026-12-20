@@ -114,14 +114,37 @@
     );
     background-attachment: fixed;
     color: var(--starlight);
+    font-size: 17px;
   }
   h1,
-  h2 {
+  h2,
+  h3 {
     font-family: var(--font-display), var(--font-geist-sans), sans-serif;
     text-transform: uppercase;
     letter-spacing: 0.08em;
+    color: var(--starlight);
   }
   html {
     @apply font-sans;
+  }
+}
+
+@keyframes side-art-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.side-art-float {
+  animation: side-art-float 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-art-float {
+    animation: none;
   }
 }

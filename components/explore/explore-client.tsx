@@ -22,6 +22,7 @@ import {
   type ExploreSort,
   type ExploreTimeRange,
 } from "@/lib/mock/explore";
+import { SideArt } from "@/components/site/side-art";
 
 const TYPE_OPTIONS: Array<{ value: ExploreItemType; label: string }> = [
   { value: "article", label: "Articles" },
@@ -395,20 +396,30 @@ export function ExploreClient() {
       />
 
       <main className="relative z-10 mx-auto w-full max-w-[1360px] px-5 pt-[104px] pb-24 md:px-6 lg:px-12">
-        {/* Header block aligned with rail left edge */}
-        <header>
-          <h1
-            className="text-[clamp(32px,3.2vw,48px)] leading-none font-normal tracking-[0.08em] uppercase text-[var(--starlight)]"
-            style={{ fontFamily: "var(--font-display), sans-serif" }}
-          >
-            START EXPLORING
-          </h1>
-          <p className="mt-3 font-sans text-[18px] text-[color-mix(in_srgb,var(--starlight)_70%,transparent)]">
-            Articles, videos and reports from across space, newest first.
-          </p>
-          <p className="mt-2 font-mono text-[12px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_55%,transparent)]">
-            SAMPLE FEED · live sources connect next
-          </p>
+        {/* Header block aligned with rail left edge + a6-nebula on right */}
+        <header className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div>
+            <h1
+              className="text-[clamp(32px,3.2vw,48px)] leading-none font-normal tracking-[0.08em] uppercase text-[var(--starlight)]"
+              style={{ fontFamily: "var(--font-display), sans-serif" }}
+            >
+              START EXPLORING
+            </h1>
+            <p className="mt-3 font-sans text-[18px] text-[color-mix(in_srgb,var(--starlight)_85%,transparent)]">
+              Articles, videos and reports from across space, newest first.
+            </p>
+            <p className="mt-2 font-mono text-[13px] tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--starlight)_75%,transparent)]">
+              SAMPLE FEED · live sources connect next
+            </p>
+          </div>
+          <SideArt
+            src="/assets/a6-nebula.png"
+            width={360}
+            height={220}
+            mask="radial"
+            className="ml-auto h-[200px] w-full max-w-[360px]"
+            imgClassName="object-cover"
+          />
         </header>
 
         {/* Tablet horizontal chip row */}
@@ -496,6 +507,13 @@ export function ExploreClient() {
             aria-label="Filters"
             className="hidden self-start lg:sticky lg:top-[104px] lg:block lg:max-h-[calc(100dvh-120px)] lg:overflow-y-auto lg:pr-1"
           >
+            <SideArt
+              src="/assets/b2-bloom.png"
+              width={120}
+              height={120}
+              mask="radial"
+              className="mb-6 h-[120px] w-[120px]"
+            />
             {renderFilterSections("rail")}
           </aside>
 
@@ -678,7 +696,7 @@ export function ExploreClient() {
                             </span>
                           )}
                         </div>
-                        <h2 className="mt-1.5 line-clamp-2 font-sans text-[21px] leading-[1.35] font-medium text-[var(--starlight)] normal-case tracking-normal underline-offset-4 group-hover:underline group-focus-within:underline">
+                        <h2 className="mt-1.5 line-clamp-2 font-sans text-[22px] leading-[1.35] font-medium text-[var(--starlight)] normal-case tracking-normal underline-offset-4 group-hover:underline group-focus-within:underline">
                           {item.title}
                         </h2>
                         <p className="mt-1 font-mono text-[13px] tracking-[0.06em] uppercase text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
