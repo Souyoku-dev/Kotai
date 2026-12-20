@@ -16,6 +16,7 @@ import { CosmicButton } from "@/components/ui/cosmic-button";
 
 const NAV_LINKS = [
   { label: "Ask", href: "/ask" },
+  { label: "Orrery", href: "/orrery" },
   { label: "How it works", href: "/how-it-works" },
   { label: "Credits", href: "/credits" },
 ] as const;
