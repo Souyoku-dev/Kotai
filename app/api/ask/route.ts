@@ -4,6 +4,7 @@ import { runGuide } from "@/lib/agents/guide";
 import { runFetcher } from "@/lib/agents/fetcher";
 import { runExplainer, runKnowledge, suggestFollowUps } from "@/lib/agents/explainer";
 import { checkAnswer, templateAnswer } from "@/lib/agents/checker";
+import { buildCharts, type Chart } from "@/lib/agents/charter";
 import type { Fact } from "@/lib/sources/types";
 import type { Step, AskResponse } from "@/lib/mock/ask";
 
@@ -186,6 +187,19 @@ export async function POST(req: NextRequest) {
       answer = templateAnswer(facts);
     }
 
+    // Charter runs only after the Checker passes, and only on fetched facts.
+    let charts: Chart[] = [];
+    if (verified) {
+      const chartStart = Date.now();
+      charts = buildCharts(guide.topics, facts);
+      steps.push({
+        agent: "Charter",
+        status: "done",
+        note: `Built ${charts.length} chart${charts.length === 1 ? "" : "s"} from verified facts`,
+        ms: Date.now() - chartStart,
+      });
+    }
+
     const response: AskResponse = {
       answer,
       facts,
@@ -193,6 +207,7 @@ export async function POST(req: NextRequest) {
       verified,
       followUps,
       model,
+      charts,
     };
 
     return NextResponse.json(response);
