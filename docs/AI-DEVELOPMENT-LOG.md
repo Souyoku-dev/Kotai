@@ -215,3 +215,12 @@ Times are IST (UTC+05:30).
 - Test / verification: `npx tsc --noEmit` passes; `npm run build` passes (7 routes); `next start` check: the four old routes return 308 to /ask, home title and description render; POST /api/ask returns a well-formed response (sandbox had no keys and no network to the data sources, so live data not tested). Secret scan of tracked files and the last 30 commits: no keys found.
 - Issues and fixes: `npm run lint` failed with 10 `no-explicit-any` errors in `lib/sources/launches.ts` and `lib/sources/neows.ts`, which this task was told not to touch, so they were left at first.
 - Iteration / what we changed after review: Gayathri approved fixing them as type annotations only. Added `RawLaunch` and `RawNeo` interfaces for the fields already read and replaced every `any`; no logic changed. `npx tsc --noEmit`, `npm run lint` and `npm run build` now all pass.
+
+### 17:13 · Wider navbar, remove side art, pixel clouds footer (Harshita, fix/nav-art-footer)
+- Goal: Widen the desktop navbar pill with more gap between links, disable decorative side art without editing page files, delete unused assets, and add crisp pixel-art clouds behind the footer.
+- Tool / model: Antigravity (Gemini)
+- Prompt (summary or link): Update `header.tsx` (`max-w-[1120px]`, `gap-10` between desktop links), make `SideArt` return `null` and delete `astronaut.png`, `b2-bloom.png`, `a6-nebula.png`, `b5-black-hole.png` from `public/assets/`, and place `footer-cloud.png` behind the footer content (scaled to `112%` width anchored bottom-left to crop the bottom-right sparkle, top fade mask `0%`–`40%`, `image-rendering: pixelated`, `alt=""`, `aria-hidden`).
+- Result: Updated `components/site/header.tsx`, `components/site/side-art.tsx`, and `components/site/footer.tsx`; deleted the 4 unused PNGs from `public/assets/`.
+- Test / verification: `npm run build` passed (10/10 routes, TypeScript passed).
+- Issues and fixes: The asset in `public/assets/` is named `footer-cloud.png` (singular), so `footer.tsx` references `/assets/footer-cloud.png`.
+- Iteration / what we changed after review: None yet.
