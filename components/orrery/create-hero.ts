@@ -55,6 +55,8 @@ export type HeroOptions = {
   colors: HeroColors;
   parallax?: number;
   reducedMotion?: boolean;
+  /** Lighter scene for phones and low-power devices. Detected when left out. */
+  lite?: boolean;
   onSelect?: (i: number) => void;
   onSwipe?: (d: number) => void;
   onReady?: () => void;
@@ -70,6 +72,9 @@ export type HeroApi = {
 export function createHero(THREE: Three, el: HTMLElement, opts: HeroOptions): HeroApi {
   const { accents = [], colors, onSelect, onSwipe, onReady, onInteract } = opts;
   const RM = !!opts.reducedMotion;            // prefers-reduced-motion: snap, no idle spin, no parallax
+  // Phones / low-power: lower pixel ratio, half-size procedural textures, fewer sphere segments.
+  const LITE = opts.lite ?? (matchMedia('(max-width: 767px), (pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4);
+  const TEX = LITE ? 512 : 1024;
   let cur = opts.index ?? 0, parallax = RM ? 0 : (opts.parallax ?? 1), disposed = false;
 
   let seed = 11;
@@ -111,7 +116,7 @@ export function createHero(THREE: Three, el: HTMLElement, opts: HeroOptions): He
 
   // Renderer
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
   renderer.setClearColor(colors.clear);
   const cv = renderer.domElement;
   cv.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y';
@@ -283,7 +288,7 @@ export function createHero(THREE: Three, el: HTMLElement, opts: HeroOptions): He
     uniforms: { color: { value: new THREE.Color(color) }, strength: { value: 0 } },
   });
 
-  const sphere = new THREE.SphereGeometry(1, 96, 48);
+  const sphere = LITE ? new THREE.SphereGeometry(1, 64, 32) : new THREE.SphereGeometry(1, 96, 48);
   const items: Item[] = DEFS.map((def, i) => {
     const g = new THREE.Group(), tilt = new THREE.Group(), body = new THREE.Group();
     g.add(tilt); tilt.add(body);
@@ -349,14 +354,14 @@ export function createHero(THREE: Three, el: HTMLElement, opts: HeroOptions): He
 
   // High-res textures painted in priority order (center, neighbours, rest); onReady fires after the center one
   async function paint(it: Item) {
-    const m = await it.def.map(1024); if (!m) return;
+    const m = await it.def.map(TEX); if (!m) return;
     const mat = it.spin.material;
     mat.map = m;
     if (it.def.bump) { mat.bumpMap = m; mat.bumpScale = it.def.bump; }
     mat.needsUpdate = true;
-    if (it.clouds && it.def.clouds) { const t = await it.def.clouds(1024); if (!t) return; it.clouds.material.map = t; it.clouds.material.needsUpdate = true; it.clouds.visible = true; }
-    if (it.moon && it.def.moon) { const t = await it.def.moon(512); if (!t) return; Object.assign(it.moon.material, { map: t, bumpMap: t, bumpScale: 1.5 }); it.moon.material.needsUpdate = true; }
-    if (it.ring) { it.ring.material.map = ringTex(1024); it.ring.material.needsUpdate = true; it.ring.visible = true; }
+    if (it.clouds && it.def.clouds) { const t = await it.def.clouds(TEX); if (!t) return; it.clouds.material.map = t; it.clouds.material.needsUpdate = true; it.clouds.visible = true; }
+    if (it.moon && it.def.moon) { const t = await it.def.moon(TEX / 2); if (!t) return; Object.assign(it.moon.material, { map: t, bumpMap: t, bumpScale: 1.5 }); it.moon.material.needsUpdate = true; }
+    if (it.ring) { it.ring.material.map = ringTex(TEX); it.ring.material.needsUpdate = true; it.ring.visible = true; }
     it.painted = true;
   }
   (async () => {

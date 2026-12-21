@@ -181,7 +181,8 @@
 @keyframes ol-spin { to { transform: rotate(360deg); } }
 .ol-nowebgl { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ol-soft); }
 
-.ol-sheet-toggle { display: none; }
+.ol-sheet-toggle, .ol-sheet-close, .ol-scrim { display: none; }
+.ol-left-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .ol-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ── Laptop and tablet ──────────────────────────────────────────────────── */
@@ -198,34 +199,75 @@
 }
 
 /* ── Phone: panels become bottom sheets ─────────────────────────────────── */
+/* Two-row time bar (clock + Now, then speed + date), 44px controls, a sheet
+   with a grab handle, close button and scrim, and everything clear of the
+   home bar via safe-area insets. */
 @media (max-width: 767px) {
-  .ol { --ol-gap: 10px; --ol-top: 84px; --ol-bar-h: 104px; min-height: 560px; font-size: 13.5px; }
+  .ol {
+    --ol-gap: 10px; --ol-top: calc(84px + env(safe-area-inset-top)); --ol-bar-h: 118px;
+    --ol-safe-b: env(safe-area-inset-bottom);
+    min-height: 560px; font-size: 13.5px;
+  }
   .ol-now {
     top: var(--ol-top); bottom: auto; left: 0; right: 0; justify-content: flex-start; overflow-x: auto;
-    padding: 0 var(--ol-gap); scrollbar-width: none;
+    padding: 0 var(--ol-gap); scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
   }
-  .ol-now__item { flex: none; max-width: 220px; }
+  .ol-now::-webkit-scrollbar { display: none; }
+  .ol-now__item { flex: none; max-width: 230px; min-height: 44px; scroll-snap-align: start; }
+
   .ol-time {
-    left: var(--ol-gap); right: var(--ol-gap); transform: none; border-radius: 20px;
-    flex-wrap: wrap; justify-content: center; row-gap: 6px; padding: 8px;
+    left: var(--ol-gap); right: var(--ol-gap); bottom: calc(var(--ol-gap) + var(--ol-safe-b)); transform: none;
+    border-radius: 22px; flex-wrap: wrap; justify-content: flex-start; gap: 6px; padding: 8px;
   }
-  .ol-clock { min-width: 0; order: -1; flex: 1 1 100%; text-align: center; grid-auto-flow: column; justify-content: center; gap: 8px; align-items: baseline; }
-  .ol-icon { width: 36px; height: 36px; }
-  .ol-time .ol-seg button { padding: 6px 6px; font-size: 11px; }
-  .ol-date { padding: 6px 8px; font-size: 12px; max-width: 132px; }
+  .ol-time > .ol-icon, .ol-time > .ol-clock, .ol-time > .ol-btn { order: 1; }
+  .ol-time > .ol-seg, .ol-time > .ol-date { order: 2; }
+  .ol-icon { width: 44px; height: 44px; }
+  .ol-clock {
+    flex: 1 1 96px; min-width: 0; padding: 0 4px; grid-auto-flow: row; text-align: left; align-content: center; gap: 1px;
+  }
+  .ol-clock strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ol-clock > span { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ol-time > .ol-btn { min-height: 44px; padding: 0 16px; }
+  .ol-time .ol-seg {
+    flex: 1 1 170px; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .ol-time .ol-seg::-webkit-scrollbar { display: none; }
+  .ol-time .ol-seg button { flex: 1 0 auto; min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 12px; }
+  .ol-date { flex: none; width: 128px; min-height: 44px; padding: 0 10px; font-size: 12.5px; }
+
   .ol-sheet-toggle {
-    display: inline-flex; position: absolute; z-index: 3; left: var(--ol-gap);
-    bottom: calc(var(--ol-bar-h) + 2 * var(--ol-gap) + 6px);
+    display: inline-flex; position: absolute; z-index: 3; left: var(--ol-gap); min-height: 44px; padding: 0 16px;
+    bottom: calc(var(--ol-bar-h) + 2 * var(--ol-gap) + var(--ol-safe-b));
+    background: var(--glass-bg-strong); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   }
+  .ol-scrim {
+    display: block; position: absolute; inset: 0; z-index: 5; border: 0; padding: 0; cursor: default;
+    background: color-mix(in srgb, var(--ink) 55%, transparent);
+  }
+  .ol-sheet-close { display: grid; }
+  .ol-x { width: 44px; height: 44px; }
+
   .ol-left, .ol-right {
-    top: auto; left: 0; right: 0; bottom: 0; width: auto; border-radius: 20px 20px 0 0;
-    max-height: 62%; padding-bottom: calc(16px + env(safe-area-inset-bottom));
-    z-index: 6;
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; border-radius: 22px 22px 0 0;
+    max-height: min(68%, 560px); padding: 22px 16px calc(18px + var(--ol-safe-b));
+    z-index: 6; overscroll-behavior: contain; border-bottom: 0;
+  }
+  .ol-left::before, .ol-right::before {
+    content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px;
+    border-radius: 2px; background: var(--ol-hair);
   }
   .ol-left[data-open="false"] { display: none; }
-  .ol-right { max-height: 58%; }
+  .ol-right { max-height: min(60%, 520px); }
   .ol-name { font-size: 24px; }
-  .ol-loading { bottom: calc(var(--ol-bar-h) + 2 * var(--ol-gap) + 56px); }
+  .ol-search input { min-height: 44px; font-size: 16px; } /* 16px stops iOS zooming into the field */
+  .ol-results { max-height: 40vh; }
+  .ol-results li { min-height: 44px; align-items: center; }
+  .ol-left .ol-seg button { min-height: 44px; font-size: 13px; }
+  .ol-layers { gap: 2px 10px; }
+  .ol-check { min-height: 44px; }
+  .ol-sources summary { min-height: 44px; display: flex; align-items: center; }
+  .ol-btn { min-height: 44px; }
+  .ol-loading { bottom: calc(var(--ol-bar-h) + 2 * var(--ol-gap) + var(--ol-safe-b) + 58px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

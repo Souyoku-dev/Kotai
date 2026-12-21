@@ -133,6 +133,7 @@ const PLAY = "M5 3.5v9l7-4.5z";
 const PAUSE = "M5 3.5v9M11 3.5v9";
 const REVERSE = "M7 4L3 8l4 4M13 4L9 8l4 4";
 const CLOSE = "M4 4l8 8M12 4l-8 8";
+const SEARCH = "M7 12.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM11 11l3.5 3.5";
 
 // ── Chart ───────────────────────────────────────────────────────────────────
 function DistanceChart({ chart }: { chart: NonNullable<InfoData["chart"]> }) {
@@ -543,12 +544,20 @@ export function OrbitLive() {
 
       {/* Left panel: title, search, view, layers, sources */}
       <button type="button" className="ol-btn ol-sheet-toggle" aria-expanded={sheetOpen} aria-controls="ol-left" onClick={() => setSheetOpen((o) => !o)}>
+        <Icon d={SEARCH} />
         {sheetOpen ? "Close" : "Search and layers"}
       </button>
+      {/* Phone only (hidden by CSS elsewhere): tapping outside the open sheet closes it. */}
+      {sheetOpen && <button type="button" className="ol-scrim" aria-label="Close search and layers" onClick={() => setSheetOpen(false)} />}
       <aside id="ol-left" className="ol-panel ol-left" data-open={sheetOpen} aria-label="Search and layers">
-        <div>
-          <h1 className="ol-title">ORBIT LIVE</h1>
-          <p className="ol-sub">The solar system and Earth&apos;s orbit, in real time</p>
+        <div className="ol-left-head">
+          <div>
+            <h1 className="ol-title">ORBIT LIVE</h1>
+            <p className="ol-sub">The solar system and Earth&apos;s orbit, in real time</p>
+          </div>
+          <button type="button" className="ol-x ol-sheet-close" onClick={() => setSheetOpen(false)} aria-label="Close search and layers">
+            <Icon d={CLOSE} />
+          </button>
         </div>
 
         <div className="ol-search">
@@ -752,7 +761,7 @@ export function OrbitLive() {
         <div className="ol-clock" aria-live="off">
           <strong>{simDate ? fmtLocal.format(simDate) : "—"}</strong>
           <span>
-            {simDate ? `${fmtUtc.format(simDate)} UTC` : ""} {isLive ? <span className="ol-live">Live</span> : null}
+            <span className="ol-clock__utc">{simDate ? `${fmtUtc.format(simDate)} UTC` : ""}</span> {isLive ? <span className="ol-live">Live</span> : null}
           </span>
         </div>
         <div className="ol-seg" role="group" aria-label="Speed">
