@@ -279,7 +279,7 @@ export function ExploreClient() {
           <button
             type="button"
             onClick={() => setAttempt((a) => a + 1)}
-            className={`rounded-full border border-[var(--glass-border-hover)] px-4 py-1.5 font-sans text-[14px] text-[var(--starlight)] hover:bg-[color-mix(in_srgb,var(--twilight-lilac)_18%,transparent)] ${FOCUS}`}
+            className={`rounded-full border border-[var(--glass-border-hover)] px-4 py-1.5 font-sans max-md:min-h-11 text-[14px] text-[var(--starlight)] hover:bg-[color-mix(in_srgb,var(--twilight-lilac)_18%,transparent)] ${FOCUS}`}
           >
             Try again
           </button>

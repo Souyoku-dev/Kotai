@@ -19,12 +19,12 @@ const COLUMN_TWO = [
 ];
 
 const LINK_CLASS =
-  "inline-block rounded-sm py-0.5 text-sm underline-offset-4 opacity-90 transition-opacity duration-150 hover:underline hover:opacity-100 focus-visible:underline focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]";
+  "inline-block rounded-sm py-0.5 text-sm underline-offset-4 max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:py-0 max-md:text-[15px] opacity-90 transition-opacity duration-150 hover:underline hover:opacity-100 focus-visible:underline focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]";
 
 export function Footer() {
   return (
     <footer
-      className="relative flex min-h-screen flex-col justify-between overflow-hidden px-[6vw] pt-12 pb-10 max-md:min-h-0 max-md:gap-16 max-md:pt-10 max-md:pb-8"
+      className="relative flex min-h-screen flex-col justify-between overflow-hidden px-[6vw] pt-12 pb-10 max-md:min-h-0 max-md:gap-16 max-md:px-6 max-md:pt-10 max-md:pb-[calc(2rem+env(safe-area-inset-bottom))]"
       style={{
         color: "var(--starlight)",
       }}
@@ -107,7 +107,7 @@ export function Footer() {
             aria-label="Footer navigation"
             className="grid grid-cols-2 gap-16 max-sm:gap-10"
           >
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-1.5 max-md:gap-0">
               {COLUMN_ONE.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -120,7 +120,7 @@ export function Footer() {
               ))}
             </ul>
 
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-1.5 max-md:gap-0">
               {COLUMN_TWO.map((item) => (
                 <li key={item.label}>
                   <a

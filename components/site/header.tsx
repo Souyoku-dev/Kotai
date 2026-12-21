@@ -76,6 +76,19 @@ export function Header() {
   const headerRef = useRef<HTMLElement | null>(null);
   const pillRef = useRef<HTMLDivElement | null>(null);
   const isPillHoveredRef = useRef(false);
+  // Phones and touch screens keep the rim static: the travelling sheen repaints
+  // a conic gradient every frame, which costs battery for little gain there.
+  const staticSheenRef = useRef(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    const sync = () => {
+      staticSheenRef.current = mq.matches;
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const sheenAngle = useMotionValue(0);
   const cursorX = useMotionValue(0);
@@ -92,7 +105,7 @@ export function Header() {
 
   // Subtle ~8s travelling liquid-metal sheen around the pill rim.
   useAnimationFrame((_, delta) => {
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || staticSheenRef.current) return;
     const speed = isPillHoveredRef.current
       ? HOVER_DEG_PER_SEC
       : REST_DEG_PER_SEC;
@@ -171,8 +184,134 @@ export function Header() {
   return (
     <header
       ref={headerRef}
-      className="font-sans pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-center px-4"
+      className="font-sans pointer-events-none fixed inset-x-0 top-[max(1.25rem,calc(env(safe-area-inset-top)+0.5rem))] z-50 flex justify-center px-4 max-md:px-3"
     >
+      {/* Mobile full-screen menu (< 768px). It sits outside the scaling pill
+          wrapper so `fixed` is measured from the viewport, and before it in the
+          DOM so the pill (with the close button) stays on top. */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="header-mobile-menu"
+            data-lenis-prevent
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{
+              opacity: 0,
+              transition: { duration: prefersReducedMotion ? 0 : 0.16 },
+            }}
+            transition={
+              prefersReducedMotion ? { duration: 0 } : { duration: 0.22 }
+            }
+            className="pointer-events-auto fixed inset-0 flex flex-col overflow-y-auto overscroll-contain px-6 pt-[calc(env(safe-area-inset-top)+6.5rem)] pb-[calc(env(safe-area-inset-bottom)+1.75rem)] md:hidden"
+            style={{
+              backgroundColor: "color-mix(in srgb, var(--ink) 94%, transparent)",
+              backdropFilter: "blur(20px) saturate(140%)",
+              WebkitBackdropFilter: "blur(20px) saturate(140%)",
+              color: "var(--starlight)",
+            }}
+          >
+            <nav aria-label="Main" className="flex flex-1 flex-col">
+              <ul className="flex flex-col">
+                {NAV_LINKS.map((link, index) => {
+                  const isActive = pathname === link.href;
+                  return (
+                    <motion.li
+                      key={link.href}
+                      initial={
+                        prefersReducedMotion ? false : { opacity: 0, y: 14 }
+                      }
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : {
+                              duration: 0.32,
+                              delay: 0.04 + index * 0.045,
+                              ease: [0.16, 1, 0.3, 1],
+                            }
+                      }
+                      className="border-b"
+                      style={{
+                        borderColor:
+                          "color-mix(in srgb, var(--starlight) 12%, transparent)",
+                      }}
+                    >
+                      <Link
+                        href={link.href}
+                        aria-current={isActive ? "page" : undefined}
+                        onClick={() => setMobileOpenPath(null)}
+                        className="flex min-h-16 items-center gap-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)] active:opacity-70"
+                        style={{
+                          color: isActive
+                            ? "var(--starlight)"
+                            : "color-mix(in srgb, var(--starlight) 78%, transparent)",
+                        }}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="w-6 shrink-0 text-[12px] font-medium tracking-[0.12em] tabular-nums"
+                          style={{
+                            color: isActive
+                              ? "var(--twilight-lilac)"
+                              : "var(--lavender)",
+                          }}
+                        >
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span
+                          className="flex-1 text-[clamp(26px,8vw,34px)] leading-none tracking-[0.02em]"
+                          style={{
+                            fontFamily:
+                              "var(--font-display), var(--font-geist-sans), sans-serif",
+                          }}
+                        >
+                          {link.label}
+                        </span>
+                        <span aria-hidden="true" className="text-[18px] opacity-60">
+                          →
+                        </span>
+                      </Link>
+                    </motion.li>
+                  );
+                })}
+              </ul>
+
+              <motion.div
+                className="mt-auto pt-10"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.32,
+                        delay: 0.04 + NAV_LINKS.length * 0.045,
+                        ease: [0.16, 1, 0.3, 1],
+                      }
+                }
+              >
+                <Link
+                  href="/explore"
+                  aria-current={pathname === "/explore" ? "page" : undefined}
+                  onClick={() => setMobileOpenPath(null)}
+                  className="relative inline-flex h-14 w-full items-center justify-center gap-1.5 rounded-full px-[18px] text-[16px] font-medium transition-colors duration-150 active:bg-[color-mix(in_srgb,var(--starlight)_10%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)] motion-reduce:transition-none"
+                  style={{
+                    backgroundColor:
+                      "color-mix(in srgb, var(--violet) 22%, transparent)",
+                    color: "var(--starlight)",
+                  }}
+                >
+                  <ChromeRim className="rounded-full" />
+                  <span>Start exploring</span>
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              </motion.div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <motion.div
         className="pointer-events-auto w-full max-w-[1280px] origin-top"
         animate={{
@@ -389,7 +528,7 @@ export function Header() {
             href="/explore"
             variant="primary"
             ariaCurrent={pathname === "/explore" ? "page" : undefined}
-            className="relative z-10 hidden h-10 shrink-0 md:inline-flex"
+            className="relative z-10 hidden h-10 shrink-0 max-md:hidden md:inline-flex"
           >
             <span className="text-[14px] lg:text-[15px]">Start exploring</span>
             <span aria-hidden="true" className="text-[14px]">
@@ -406,7 +545,7 @@ export function Header() {
             onClick={() =>
               setMobileOpenPath((prev) => (prev === pathname ? null : pathname))
             }
-            className="relative z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)] md:hidden"
+            className="relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)] md:hidden"
             style={{
               backgroundColor: mobileOpen
                 ? "color-mix(in srgb, var(--starlight) 10%, transparent)"
@@ -450,121 +589,6 @@ export function Header() {
           </button>
         </div>
 
-        {/* Mobile slide-down smoked glass panel (< 768px) */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              id="header-mobile-menu"
-              initial={
-                prefersReducedMotion
-                  ? false
-                  : { opacity: 0, y: -8, scale: 0.98 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : {
-                      opacity: 0,
-                      y: -6,
-                      scale: 0.98,
-                      transition: { duration: 0.14, ease: [0.7, 0, 0.84, 0] },
-                    }
-              }
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }
-              }
-              className="relative mt-2 origin-top overflow-hidden rounded-[28px] p-6 md:hidden"
-              style={{
-                backgroundColor:
-                  "color-mix(in srgb, var(--ink) 98%, transparent)",
-                backdropFilter: "blur(22px) saturate(140%)",
-                WebkitBackdropFilter: "blur(22px) saturate(140%)",
-                color: "var(--starlight)",
-                boxShadow: pillShadow,
-              }}
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[28px]"
-                style={{ background: VERTICAL_GLOSS_GRADIENT }}
-              />
-              <ChromeRim className="rounded-[28px]" />
-
-              <nav aria-label="Main" className="relative z-10 flex flex-col">
-                <div className="flex flex-col gap-5">
-                  {NAV_LINKS.map((link, index) => {
-                    const isActive = pathname === link.href;
-                    return (
-                      <motion.div
-                        key={link.href}
-                        initial={
-                          prefersReducedMotion ? false : { opacity: 0, y: 8 }
-                        }
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={
-                          prefersReducedMotion
-                            ? { duration: 0 }
-                            : {
-                                duration: 0.22,
-                                delay: index * 0.04,
-                                ease: [0.16, 1, 0.3, 1],
-                              }
-                        }
-                      >
-                        <Link
-                          href={link.href}
-                          aria-current={isActive ? "page" : undefined}
-                          onClick={() => setMobileOpenPath(null)}
-                          className="inline-flex items-center gap-2 rounded-lg text-[22px] leading-tight font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
-                          style={{
-                            color: isActive
-                              ? "var(--starlight)"
-                              : "color-mix(in srgb, var(--starlight) 75%, transparent)",
-                          }}
-                        >
-                          <span>{link.label}</span>
-                        </Link>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-
-                <motion.div
-                  className="mt-6"
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : {
-                          duration: 0.22,
-                          delay: NAV_LINKS.length * 0.04,
-                          ease: [0.16, 1, 0.3, 1],
-                        }
-                  }
-                >
-                  <Link
-                    href="/explore"
-                    aria-current={pathname === "/explore" ? "page" : undefined}
-                    onClick={() => setMobileOpenPath(null)}
-                    className="relative inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-[18px] text-[15px] font-medium transition-colors duration-150 active:bg-[color-mix(in_srgb,var(--starlight)_10%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--starlight)]"
-                    style={{
-                      backgroundColor: "transparent",
-                      color: "var(--starlight)",
-                    }}
-                  >
-                    <ChromeRim className="rounded-full" />
-                    <span>Start exploring</span>
-                    <span aria-hidden="true">↗</span>
-                  </Link>
-                </motion.div>
-              </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </motion.div>
     </header>
   );

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Noto_Sans_JP } from "next/font/google";
 import localFont from "next/font/local";
 import { Header } from "@/components/site/header";
@@ -36,6 +36,17 @@ export const metadata: Metadata = {
   title: "KŌTAI · From your city to the cosmos",
   description:
     "Ask anything about space. An AI agent team answers in plain words, checks every live number against NASA and launch data, and finds videos to watch next.",
+};
+
+// Phones: draw under the notch and home bar (pages pad with env(safe-area-inset-*)),
+// and let the on-screen keyboard shrink the page on Android so the Ask composer
+// stays above it instead of being covered.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

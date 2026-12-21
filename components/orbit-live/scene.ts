@@ -148,6 +148,8 @@ export function createOrbitScene(
 ): SceneApi {
   const { palette: pal, clock } = opts;
   const RM = opts.reducedMotion;
+  // Phones and low-power devices: lower pixel ratio and fewer background stars.
+  const LITE = matchMedia("(max-width: 767px), (pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4;
   let view: View = "solar";
   let scale: Scale = "readable";
   let layers: Layers = { ...DEFAULT_LAYERS };
@@ -161,7 +163,7 @@ export function createOrbitScene(
 
   // ── Renderer, camera, controls ─────────────────────────────────────────────
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
   renderer.setClearColor(col(pal.bg));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const canvas = renderer.domElement;
@@ -194,7 +196,7 @@ export function createOrbitScene(
   const stars = (() => {
     let s = 7;
     const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const n = 4000, pos = new Float32Array(n * 3), colArr = new Float32Array(n * 3);
+    const n = LITE ? 2200 : 4000, pos = new Float32Array(n * 3), colArr = new Float32Array(n * 3);
     const base = col(pal.star), tint = col(pal.main);
     for (let i = 0; i < n; i++) {
       const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, rr = Math.sqrt(1 - u * u);
@@ -919,10 +921,21 @@ export function createOrbitScene(
     }
     return best;
   }
+  // A tap selects; a drag, or any pinch with a second finger, never does.
+  // Fingers wobble more than a mouse, so touch gets a wider tap allowance.
   let down: { x: number; y: number } | null = null;
-  const onDown = (e: PointerEvent) => (down = { x: e.clientX, y: e.clientY });
+  let fingers = 0;
+  let pinched = false;
+  const onDown = (e: PointerEvent) => {
+    fingers++;
+    if (fingers > 1) pinched = true;
+    else pinched = false;
+    down = { x: e.clientX, y: e.clientY };
+  };
   const onUp = (e: PointerEvent) => {
-    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return;
+    fingers = Math.max(0, fingers - 1);
+    const slop = e.pointerType === "touch" ? 12 : 5;
+    if (pinched || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > slop) return;
     const ref = pick(e.clientX, e.clientY);
     opts.onPick(ref);
   };
@@ -935,6 +948,11 @@ export function createOrbitScene(
   };
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointerup", onUp);
+  const onCancel = () => {
+    fingers = Math.max(0, fingers - 1);
+    pinched = true;
+  };
+  canvas.addEventListener("pointercancel", onCancel);
   canvas.addEventListener("dblclick", onDbl);
 
   // ── Size ──────────────────────────────────────────────────────────────────
@@ -1034,6 +1052,7 @@ export function createOrbitScene(
       ro.disconnect();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onCancel);
       canvas.removeEventListener("dblclick", onDbl);
       controls.dispose();
       scene.traverse((o) => {
