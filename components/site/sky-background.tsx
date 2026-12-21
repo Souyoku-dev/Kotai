@@ -118,7 +118,11 @@ export function SkyBackground() {
         video.pause();
         return;
       }
-      if (mqReduced.matches) {
+      // Reduced motion, or a phone in data-saver mode: keep the still poster.
+      const saveData = Boolean(
+        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
+      );
+      if (mqReduced.matches || saveData) {
         setVideoReady(false);
         video.pause();
         if (video.getAttribute("src")) {
@@ -177,6 +181,16 @@ export function SkyBackground() {
     let idle = 0;
 
     const resize = () => {
+      // On phones the address bar showing or hiding fires resize with only a
+      // small height change; keep the canvas as it is then instead of
+      // reallocating it mid-scroll.
+      if (
+        width === window.innerWidth &&
+        height > 0 &&
+        Math.abs(window.innerHeight - height) < 140
+      ) {
+        return;
+      }
       width = window.innerWidth;
       height = window.innerHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
