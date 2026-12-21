@@ -73,7 +73,7 @@ const DATA_SOURCES: {
   {
     name: "NASA Image and Video Library",
     provides:
-      "Photos and galleries from NASA missions, with their captions and credits, for the Explore page.",
+      "Photos, galleries and videos from NASA missions, with their captions and credits, for the Explore page and the videos under Ask answers.",
     refresh: "Every 30 minutes",
     links: [{ label: "images.nasa.gov", href: "https://images.nasa.gov" }],
   },
@@ -94,7 +94,7 @@ const DATA_SOURCES: {
   {
     name: "YouTube",
     provides:
-      "Recent videos from official space channels, read from each channel's public feed. Only videos about space are kept.",
+      "Recent videos from official space channels, read from each channel's public feed, for Explore and the videos under Ask answers. Only videos about space are kept. When the site has a YouTube Data API key, Ask also searches YouTube for videos that match the question.",
     refresh: "Every 30 minutes",
     links: [
       { label: "NASA", href: "https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ" },
@@ -118,7 +118,7 @@ const AI_BUILT = [
   },
   {
     name: "Claude Duet",
-    role: "Deep research on datasets, free models and how to verify numbers; then built the Charter agent and charts, Explore media, the home page sections, the sky background and the UI polish.",
+    role: "Deep research on datasets, free models and how to verify numbers; then built the Charter agent and charts, Explore media, the home page sections, the sky background and the UI polish. Later sped up page changes and built the new Ask page, its video picks and the planet guide.",
   },
   {
     name: "Antigravity",

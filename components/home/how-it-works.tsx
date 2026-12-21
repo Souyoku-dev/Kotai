@@ -30,7 +30,7 @@ export function HowItWorks() {
       id="how-it-works"
       eyebrow="How it works"
       title="Four agents, one checked answer"
-      subtext="Each question passes through four agents in order. Code fetches and checks the numbers; the AI only writes the words."
+      subtext="Questions about live data pass through four agents in order. Code fetches and checks the numbers; the AI only writes the words."
     >
       <div className="relative mt-14 max-md:mt-10">
         {/* Desktop: horizontal line through the icon centres, drawn left to right */}

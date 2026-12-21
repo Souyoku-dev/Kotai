@@ -12,7 +12,7 @@ import {
 export const metadata: Metadata = {
   title: "How it works · KŌTAI",
   description:
-    "How KŌTAI's team of agents fetches live space data, writes the answer in plain words, and checks every number against its source.",
+    "How KŌTAI answers any space question: a team of agents fetches live data, writes the answer in plain words, checks every number against its source and finds videos to watch next.",
 };
 
 const MUTED = "text-[color-mix(in_srgb,var(--starlight)_80%,transparent)]";
@@ -28,7 +28,7 @@ const PIPELINE = [
     name: "Guide",
     kind: "AI",
     verb: "Understands",
-    body: "Reads your question, checks it is about space, and picks the live topics it needs: the ISS, asteroids, launches or the picture of the day.",
+    body: "Reads your question, checks it is about space, and picks any live topics it needs: the ISS, asteroids, launches or the picture of the day. Questions that need no live data go straight to the Explainer.",
   },
   {
     number: "02",
@@ -62,7 +62,17 @@ const EXTRAS = [
   {
     name: "Knowledge mode",
     tag: "Not live",
-    body: "Some questions need no live data, like \u201cWhy is Mars red?\u201d. Then the Explainer answers from general space knowledge. The answer is marked \u201cNot verified\u201d with a note that no live figures were used, so you never mistake it for a measured value.",
+    body: "Most space questions need no live data, like \u201cWhy is Mars red?\u201d or \u201cWhat is dark matter?\u201d. Then the Explainer answers from general space knowledge and the answer is labelled \u201cFrom space knowledge\u201d, so you never mistake it for a measured value.",
+  },
+  {
+    name: "Planet guide",
+    tag: "From the Orrery",
+    body: "Press Explore on any planet in the Orrery and Ask opens a full guide to it: size and gravity, air and weather, what lies under the surface, moons, missions and whether people could live there, with the Orrery's key numbers on top.",
+  },
+  {
+    name: "Video picks",
+    tag: "Plain code",
+    body: "Under each answer, code looks for a few videos on the same subject from NASA's video library and the space agencies' channels, so you can watch what you just read about.",
   },
 ] as const;
 
@@ -111,10 +121,6 @@ const NEXT = [
     body: "Turns any answer into a short quiz to check what you learned.",
   },
   {
-    name: "Navigator",
-    body: "Suggests what to explore next, based on what you just asked.",
-  },
-  {
     name: "Classroom mode",
     body: "A teacher view with simpler answers and questions to set for a class.",
   },
@@ -143,7 +149,7 @@ const FAQ = [
   },
   {
     q: "Why are some answers marked \u201cNot verified\u201d?",
-    a: "General questions, like how black holes form, need no live data. KŌTAI answers them from space knowledge and says so, so you know no live, measured value is involved.",
+    a: "An answer is marked \u201cNot verified\u201d when it uses live figures but the Checker could not confirm every one, for example when a source stops answering halfway. Questions with no live figures at all, like how black holes form, are labelled \u201cFrom space knowledge\u201d instead.",
   },
   {
     q: "Which AI models does KŌTAI use?",
@@ -151,7 +157,7 @@ const FAQ = [
   },
   {
     q: "Can I ask about anything?",
-    a: "KŌTAI only answers questions about space: planets, stars, rockets, astronauts, the ISS and the universe. Anything else gets a friendly note asking for a space question.",
+    a: "Anything to do with space: planets, stars, black holes, rockets, astronauts, the ISS, space history, life beyond Earth, even the science behind your favourite sci-fi. Questions with nothing to do with space get a friendly nudge back towards the stars.",
   },
   {
     q: "Is KŌTAI from NASA or ISRO?",
