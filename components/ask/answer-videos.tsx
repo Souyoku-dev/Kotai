@@ -40,7 +40,7 @@ function Player({ video }: { video: Video }) {
 function VideoCard({ video }: { video: Video }) {
   const [playing, setPlaying] = useState(false);
   return (
-    <figure className="m-0 w-[15.5rem] shrink-0 overflow-hidden rounded-[var(--ask-radius-sm)] border border-[var(--ask-line)] bg-[var(--ask-surface)]">
+    <figure className="m-0 w-[15.5rem] shrink-0 snap-start overflow-hidden max-sm:w-[min(78vw,17rem)] rounded-[var(--ask-radius-sm)] border border-[var(--ask-line)] bg-[var(--ask-surface)]">
       <div className="relative aspect-video w-full bg-[var(--ink)]">
         {playing ? (
           <Player video={video} />
@@ -73,7 +73,7 @@ function VideoCard({ video }: { video: Video }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open ${video.title} in a new tab`}
-          className={`mt-0.5 shrink-0 rounded-md p-1 text-[var(--ask-faint)] hover:text-[var(--starlight)] ${FOCUS}`}
+          className={`mt-0.5 shrink-0 rounded-md p-1 text-[var(--ask-faint)] max-md:-mt-2 max-md:-mr-2 max-md:grid max-md:size-11 max-md:place-items-center hover:text-[var(--starlight)] ${FOCUS}`}
         >
           <ExternalLink size={14} />
         </a>
@@ -113,7 +113,7 @@ export function AnswerVideos({ query }: { query: string }) {
   return (
     <section aria-label="Videos to watch next" className="mt-6">
       <h4 className="mb-3 text-[12px] font-medium tracking-[0.1em] text-[var(--ask-faint)] uppercase">Watch next</h4>
-      <div className="ask-rail -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
+      <div className="ask-rail -mx-1 flex snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto overscroll-x-contain px-1 pb-1 max-md:-mx-4 max-md:scroll-px-4 max-md:px-4">
         {videos.map((v) => (
           <VideoCard key={v.id} video={v} />
         ))}

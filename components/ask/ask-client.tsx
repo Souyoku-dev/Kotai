@@ -92,6 +92,41 @@ function SourceBadge({ response }: { response: AskResponse }) {
   );
 }
 
+/** True on devices with a mouse or trackpad, where focusing the box won't pop an on-screen keyboard. */
+function hasFinePointer() {
+  return typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+
+/**
+ * How far the on-screen keyboard covers the bottom of the page. Android resizes
+ * the page itself (see the viewport export in app/layout.tsx), so this is 0
+ * there; iOS overlays the keyboard, so the docked box is lifted by this much.
+ */
+function useKeyboardInset() {
+  const [inset, setInset] = useState(0);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const covered = Math.round(window.innerHeight - vv.height - vv.offsetTop);
+        setInset(covered > 80 ? covered : 0);
+      });
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, []);
+  return inset;
+}
+
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -104,7 +139,7 @@ function CopyButton({ text }: { text: string }) {
         });
       }}
       aria-label={copied ? "Copied" : "Copy answer"}
-      className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12.5px] text-[var(--ask-faint)] transition-colors hover:bg-[var(--ask-line)] hover:text-[var(--starlight)] motion-reduce:transition-none ${FOCUS}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12.5px] text-[var(--ask-faint)] max-md:min-h-11 max-md:px-3 transition-colors hover:bg-[var(--ask-line)] hover:text-[var(--starlight)] motion-reduce:transition-none ${FOCUS}`}
     >
       {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
       {copied ? "Copied" : "Copy"}
@@ -178,7 +213,7 @@ function Answer({
                   type="button"
                   disabled={busy}
                   onClick={() => onFollowUp(q)}
-                  className={`rounded-xl border border-[var(--ask-line)] px-3.5 py-2 text-left text-[14px] text-[var(--starlight)] transition-colors hover:border-[var(--ask-line-strong)] hover:bg-[var(--ask-surface-2)] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${FOCUS}`}
+                  className={`rounded-xl border border-[var(--ask-line)] px-3.5 py-2 text-left text-[14px] max-md:min-h-11 max-md:py-2.5 max-md:text-[15px] text-[var(--starlight)] transition-colors hover:border-[var(--ask-line-strong)] hover:bg-[var(--ask-surface-2)] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${FOCUS}`}
                 >
                   {q}
                 </button>
@@ -192,7 +227,7 @@ function Answer({
           {response.steps.length > 0 ? (
             <Accordion className="min-w-0 flex-1">
               <AccordionItem value="steps" className="border-b-0">
-                <AccordionTrigger className={`justify-end gap-2 py-1 text-[12.5px] font-normal text-[var(--ask-faint)] hover:text-[var(--starlight)] hover:no-underline ${FOCUS}`}>
+                <AccordionTrigger className={`justify-end gap-2 py-1 text-[12.5px] max-md:min-h-11 max-md:items-center font-normal text-[var(--ask-faint)] hover:text-[var(--starlight)] hover:no-underline ${FOCUS}`}>
                   How this was checked
                 </AccordionTrigger>
                 <AccordionContent>
@@ -247,6 +282,10 @@ function Composer({
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   autoFocus?: boolean;
 }) {
+  useEffect(() => {
+    if (autoFocus && hasFinePointer()) inputRef.current?.focus({ preventScroll: true });
+  }, [autoFocus, inputRef]);
+
   // The box grows with the question, up to about six lines.
   useEffect(() => {
     const el = inputRef.current;
@@ -270,13 +309,12 @@ function Composer({
         onSend();
       }}
       aria-busy={busy}
-      className="flex items-end gap-2 rounded-[var(--ask-radius)] border border-[var(--ask-line)] bg-[var(--glass-bg-strong)] p-2 pl-5 shadow-[0_16px_50px_color-mix(in_srgb,var(--ink)_55%,transparent)] backdrop-blur-[18px] transition-colors focus-within:border-[var(--ask-line-strong)] motion-reduce:transition-none"
+      className="flex items-end gap-2 rounded-[var(--ask-radius)] border border-[var(--ask-line)] bg-[var(--glass-bg-strong)] p-2 pl-5 shadow-[0_16px_50px_color-mix(in_srgb,var(--ink)_55%,transparent)] backdrop-blur-[18px] transition-colors focus-within:border-[var(--ask-line-strong)] motion-reduce:transition-none max-md:pl-4"
     >
       <textarea
         ref={inputRef}
         rows={1}
         value={value}
-        autoFocus={autoFocus}
         maxLength={300}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
@@ -289,7 +327,7 @@ function Composer({
         type="submit"
         disabled={!canSend}
         aria-label="Send question"
-        className={`grid size-10 shrink-0 place-items-center rounded-full bg-[var(--starlight)] text-[var(--ink)] transition-opacity disabled:cursor-not-allowed disabled:opacity-30 motion-reduce:transition-none ${FOCUS}`}
+        className={`grid size-10 shrink-0 place-items-center rounded-full max-md:size-11 bg-[var(--starlight)] text-[var(--ink)] transition-opacity disabled:cursor-not-allowed disabled:opacity-30 motion-reduce:transition-none ${FOCUS}`}
       >
         <ArrowUp size={18} aria-hidden="true" />
       </button>
@@ -308,6 +346,7 @@ export function AskClient() {
   const ids = useRef(0);
   const started = useRef(false);
   const reduce = useReducedMotion();
+  const keyboardInset = useKeyboardInset();
 
   useEffect(() => {
     if (!busy) return;
@@ -386,7 +425,7 @@ export function AskClient() {
     const last = messages[messages.length - 1];
     if (!busy && last.role === "assistant") {
       document.getElementById(`answer-${last.id}`)?.scrollIntoView({ behavior, block: "start" });
-      inputRef.current?.focus({ preventScroll: true });
+      if (hasFinePointer()) inputRef.current?.focus({ preventScroll: true });
       return;
     }
     endRef.current?.scrollIntoView({ behavior, block: "end" });
@@ -445,7 +484,7 @@ export function AskClient() {
             aria-label="Conversation"
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="flex flex-1 flex-col gap-10 pt-4 pb-[200px]"
+            className="flex flex-1 flex-col gap-10 pt-4 pb-[200px] max-md:gap-8 max-md:pt-2 max-md:pb-[calc(190px+env(safe-area-inset-bottom))]"
           >
             <div className="flex justify-end">
               <button
@@ -456,7 +495,7 @@ export function AskClient() {
                   setInput("");
                   window.history.replaceState(null, "", "/ask");
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-full border border-[var(--ask-line)] px-3 py-1.5 text-[13px] text-[var(--ask-muted)] transition-colors hover:text-[var(--starlight)] disabled:opacity-40 motion-reduce:transition-none ${FOCUS}`}
+                className={`inline-flex items-center gap-1.5 rounded-full border border-[var(--ask-line)] px-3 py-1.5 text-[13px] max-md:min-h-11 max-md:px-4 text-[var(--ask-muted)] transition-colors hover:text-[var(--starlight)] disabled:opacity-40 motion-reduce:transition-none ${FOCUS}`}
               >
                 <SquarePen size={14} aria-hidden="true" />
                 New chat
@@ -469,7 +508,7 @@ export function AskClient() {
                   initial={reduce ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.18 }}
-                  className="max-w-[80%] self-end rounded-[1.25rem] rounded-br-md bg-[var(--ask-user-bubble)] px-4 py-2.5 text-[15.5px] leading-relaxed text-[var(--starlight)]"
+                  className="max-w-[80%] self-end rounded-[1.25rem] [overflow-wrap:anywhere] max-sm:max-w-[88%] rounded-br-md bg-[var(--ask-user-bubble)] px-4 py-2.5 text-[15.5px] leading-relaxed text-[var(--starlight)]"
                 >
                   {m.text}
                 </motion.div>
@@ -491,10 +530,13 @@ export function AskClient() {
       </AnimatePresence>
 
       {!empty ? (
-        <div className="fixed inset-x-0 bottom-0 z-20 px-6 pt-10 pb-5 max-md:px-3 max-md:pb-3 [background:linear-gradient(to_top,var(--ink)_35%,transparent)]">
+        <div
+          className="fixed inset-x-0 bottom-0 z-20 px-6 pt-10 pb-5 max-md:px-3 max-md:pt-8 max-md:pb-[calc(env(safe-area-inset-bottom)+0.625rem)] [background:linear-gradient(to_top,var(--ink)_35%,transparent)]"
+          style={keyboardInset ? { bottom: keyboardInset } : undefined}
+        >
           <div className="mx-auto max-w-[var(--ask-max)]">
             <Composer value={input} onChange={setInput} onSend={() => void ask(input)} busy={busy} inputRef={inputRef} />
-            <p className="mt-2 text-center text-[11.5px] text-[var(--ask-faint)]">
+            <p className={`mt-2 text-center text-[11.5px] text-[var(--ask-faint)] max-md:text-[11px] max-md:leading-snug ${keyboardInset ? "max-md:hidden" : ""}`}>
               Numbers from live feeds are checked against their source. General answers can still be wrong now and then.
             </p>
           </div>

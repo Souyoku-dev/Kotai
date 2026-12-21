@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Fact } from "@/lib/mock/ask";
 
@@ -12,13 +12,16 @@ export function FactChip({ fact }: FactChipProps) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLSpanElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLSpanElement>(null);
+  // Sideways nudge that keeps the popover on screen when the chip sits near an edge (phones).
+  const [shift, setShift] = useState(0);
   const dialogId = useId();
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!open) return;
 
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: PointerEvent) {
       if (
         wrapperRef.current &&
         !wrapperRef.current.contains(event.target as Node)
@@ -34,12 +37,28 @@ export function FactChip({ fact }: FactChipProps) {
       }
     }
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("pointerdown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
+  }, [open]);
+
+  useLayoutEffect(() => {
+    const el = popoverRef.current;
+    if (!open || !el) return;
+    const margin = 12;
+    const rect = el.getBoundingClientRect();
+    const left = rect.left - shift;
+    const right = rect.right - shift;
+    const vw = document.documentElement.clientWidth;
+    let next = 0;
+    if (left < margin) next = margin - left;
+    else if (right > vw - margin) next = vw - margin - right;
+    if (next !== shift) setShift(next);
+    // Only re-measure when it opens; `shift` is read to undo the last nudge.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const displayText = fact.unit ? `${fact.value} ${fact.unit}` : fact.value;
@@ -52,7 +71,7 @@ export function FactChip({ fact }: FactChipProps) {
         aria-expanded={open}
         aria-controls={open ? dialogId : undefined}
         onClick={() => setOpen((prev) => !prev)}
-        className="font-mono cursor-pointer rounded-sm border-b border-dotted px-0.5 text-[0.95em] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="font-mono cursor-pointer rounded-sm border-b border-dotted px-0.5 [touch-action:manipulation] text-[0.95em] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2"
         style={{
           borderColor: "var(--twilight-lilac)",
           color: "var(--starlight)",
@@ -65,6 +84,7 @@ export function FactChip({ fact }: FactChipProps) {
       <AnimatePresence>
         {open ? (
           <motion.span
+            ref={popoverRef}
             id={dialogId}
             role="dialog"
             aria-label={fact.label}
@@ -72,8 +92,9 @@ export function FactChip({ fact }: FactChipProps) {
             animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
-            className="absolute bottom-full left-1/2 z-30 mb-2 block w-[260px] -translate-x-1/2 rounded-xl border p-3 text-left shadow-lg backdrop-blur-md"
+            className="absolute bottom-full left-1/2 z-30 mb-2 block w-[min(260px,calc(100vw-24px))] -translate-x-1/2 rounded-xl border p-3 text-left shadow-lg backdrop-blur-md"
             style={{
+              marginLeft: shift,
               backgroundColor: "color-mix(in srgb, var(--ink) 92%, var(--dusk-blue))",
               borderColor: "color-mix(in srgb, var(--twilight-lilac) 35%, transparent)",
               color: "var(--starlight)",
