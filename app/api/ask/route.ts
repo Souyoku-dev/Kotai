@@ -82,18 +82,22 @@ export async function POST(req: NextRequest) {
       const start = Date.now();
       let answer = OFFLINE_ANSWER;
       let followUps = [`How big is ${planet} compared with Earth?`, `What is the weather like on ${planet}?`, "Which planet has the most moons?"];
+      let wrote = false;
       try {
         const k = await runPlanetAnalysis(planet);
         answer = k.answer;
         model = k.model;
+        wrote = true;
         if (k.followUps.length) followUps = k.followUps;
       } catch {
         /* keep the offline answer */
       }
       steps.push({
         agent: "Explainer",
-        status: "done",
-        note: `Wrote a full analysis of ${planet} from space knowledge.`,
+        status: wrote ? "done" : "rejected",
+        note: wrote
+          ? `Wrote a full analysis of ${planet} from space knowledge.`
+          : "Could not reach a language model, so there is no write-up this time.",
         ms: Date.now() - start,
       });
       const response: AskResponse = { answer, facts: [], steps, verified: false, followUps, model, planet };
