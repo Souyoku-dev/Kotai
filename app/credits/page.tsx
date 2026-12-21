@@ -73,7 +73,7 @@ const DATA_SOURCES: {
   {
     name: "NASA Image and Video Library",
     provides:
-      "Photos and galleries from NASA missions, with their captions and credits, for the Explore page.",
+      "Photos, galleries and videos from NASA missions, with their captions and credits, for the Explore page and the videos under Ask answers.",
     refresh: "Every 30 minutes",
     links: [{ label: "images.nasa.gov", href: "https://images.nasa.gov" }],
   },
@@ -94,7 +94,7 @@ const DATA_SOURCES: {
   {
     name: "YouTube",
     provides:
-      "Recent videos from official space channels, read from each channel's public feed. Only videos about space are kept.",
+      "Recent videos from official space channels, read from each channel's public feed, for Explore and the videos under Ask answers. Only videos about space are kept. When the site has a YouTube Data API key, Ask also searches YouTube for videos that match the question.",
     refresh: "Every 30 minutes",
     links: [
       { label: "NASA", href: "https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ" },
@@ -109,8 +109,7 @@ const DATA_SOURCES: {
   },
 ];
 
-// Taken from docs/AI-DEVELOPMENT-LOG.md. DeepSeek is named by the team but
-// the log has no entry for it yet.
+// What each AI tool did while the team built KŌTAI.
 const AI_BUILT = [
   {
     name: "Claude",
@@ -118,7 +117,7 @@ const AI_BUILT = [
   },
   {
     name: "Claude Duet",
-    role: "Deep research on datasets, free models and how to verify numbers; then built the Charter agent and charts, Explore media, the home page sections, the sky background and the UI polish.",
+    role: "Deep research on datasets, free models and how to verify numbers; then built the Charter agent and charts, Explore media, the home page sections, the sky background and the UI polish. Later sped up page changes and built the new Ask page, its video picks and the planet guide.",
   },
   {
     name: "Antigravity",
@@ -130,7 +129,7 @@ const AI_BUILT = [
   },
   {
     name: "DeepSeek",
-    role: "Used by the team during the build. Its part is not in the development log yet.",
+    role: "Used by the team during the build.",
   },
 ] as const;
 
@@ -370,7 +369,7 @@ export default function CreditsPage() {
             id="built-ai-heading"
             eyebrow="Made with AI"
             title="AI that built it"
-            subtext="We planned and built KŌTAI with AI tools, and logged every prompt. This is what each one did, taken from our development log."
+            subtext="We planned and built KŌTAI with AI tools. This is what each one did."
           />
         </FadeIn>
         <RevealList className="mt-8 grid grid-cols-2 gap-x-10 gap-y-6 max-md:grid-cols-1">
@@ -492,20 +491,11 @@ export default function CreditsPage() {
       <FadeIn>
         <div className={`${GLASS_CARD} mt-20 border p-6 max-md:mt-14`}>
           <p className="font-sans text-[17px] leading-relaxed text-[var(--starlight)]">
-            Every number on KŌTAI comes from these public sources, and our API
+            Every live number on KŌTAI comes from these public sources, and our API
             keys are never exposed to your browser.
           </p>
           <p className={`mt-3 font-mono text-[13px] leading-relaxed tracking-[0.04em] ${MUTED}`}>
-            Our full prompt history is in the{" "}
-            <a
-              href={`${REPO}/blob/main/docs/AI-DEVELOPMENT-LOG.md`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={LINK}
-            >
-              AI development log
-            </a>
-            . KŌTAI is not affiliated with NASA, ISRO, ESA or any channel listed here.
+            KŌTAI is not affiliated with NASA, ISRO, ESA or any channel listed here.
           </p>
         </div>
       </FadeIn>

@@ -11,7 +11,7 @@ import { FinalCta } from "@/components/home/final-cta";
 export const metadata: Metadata = {
   title: "KŌTAI · From your city to the cosmos",
   description:
-    "Ask space questions. An AI agent team answers with live NASA and launch data, and every number is verified.",
+    "Ask anything about space. An AI agent team answers in plain words, checks every live number against NASA and launch data, and finds videos to watch next.",
 };
 
 export default function HomePage() {

@@ -12,9 +12,9 @@ export interface ChromaBlurTransitionProps {
   transitionKey: string | number;
 }
 
-const DEFAULT_DURATION_MS = 1040;
+const DEFAULT_DURATION_MS = 560;
 const MIDPOINT = 0.5;
-const MAX_DPR = 2;
+const MAX_DPR = 1; // a soft colour wash: full resolution adds GPU cost, not detail
 const VERTEX_SHADER =
   "attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }";
 const FRAGMENT_SHADER = `

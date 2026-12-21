@@ -16,7 +16,7 @@ export function TryAQuestion() {
       id="try-a-question"
       eyebrow="Try it"
       title="Try a question"
-      subtext="Pick one to watch the agents fetch, explain and check the answer."
+      subtext="Pick one and KŌTAI answers it, checks any live numbers and finds a video or two to go with it."
     >
       <RevealList className="mt-10 flex flex-wrap gap-3 max-md:mt-8">
         {QUESTIONS.map((question) => (

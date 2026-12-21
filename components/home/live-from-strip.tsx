@@ -39,7 +39,7 @@ export function LiveFromStrip() {
       id="live-from"
       eyebrow="Live from"
       title="Public space data, read live"
-      subtext="Every answer is built from these sources at the moment you ask."
+      subtext="Live answers and video picks are built from these sources at the moment you ask."
     >
       <RevealItem className="mt-10 max-md:mt-8">
       {shouldReduceMotion ? (

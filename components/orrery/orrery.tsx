@@ -38,7 +38,7 @@ const startIndex = () => {
   const k = NAMES.indexOf(CONFIG.startPlanet);
   return k < 0 ? 3 : k;
 };
-const askHref = (name: string) => `/ask?q=${encodeURIComponent(`Tell me about ${name}`)}`;
+const askHref = (name: string) => `/ask?planet=${encodeURIComponent(name)}`;
 const titleHtml = (name: string) =>
   [...name.toUpperCase()].map((ch) => `<span data-l aria-hidden="true">${ch}</span>`).join("");
 

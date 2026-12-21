@@ -4,7 +4,7 @@ import { AskClient } from "@/components/ask/ask-client";
 export const metadata: Metadata = {
   title: "Ask KŌTAI · Space Q&A",
   description:
-    "Space questions answered with live NASA and ISRO data. Every number verified.",
+    "Ask anything about space. Live NASA and launch numbers are checked against their source, and every answer comes with videos to watch next.",
 };
 
 export default function AskPage() {

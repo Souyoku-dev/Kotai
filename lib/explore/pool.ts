@@ -61,7 +61,7 @@ async function snapi(kind: "articles" | "blogs" | "reports", limit: number): Pro
 
 // YouTube channel RSS feeds (no key). Parsed with simple regexes, no packages.
 // Channel ids checked on 20 Dec 2026 against public channel stats pages.
-const YT_CHANNELS: [string, string][] = [
+export const YT_CHANNELS: [string, string][] = [
   ["NASA", "UCLA_DiR1FfKNvjuUpBHmylQ"],
   ["ISRO", "UCw5hEVOTfz_AfzsNFWyNlNg"],
   ["ESA", "UCIBaDdAbGlFDeS33shmlD0A"],
@@ -88,7 +88,7 @@ function pick(block: string, re: RegExp): string {
   return m ? m[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">") : "";
 }
 
-async function youtube(name: string, channelId: string): Promise<ExploreItem[]> {
+export async function youtube(name: string, channelId: string): Promise<ExploreItem[]> {
   const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
     next: { revalidate: REVALIDATE },
     signal: AbortSignal.timeout(TIMEOUT_MS),

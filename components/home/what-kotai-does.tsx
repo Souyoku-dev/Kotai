@@ -48,7 +48,7 @@ function VerifyIcon() {
 const ITEMS: { title: string; body: string; icon: ReactNode }[] = [
   {
     title: "Ask anything about space",
-    body: "Type a question in plain words. A team of AI agents plans it, fetches live data and writes the answer.",
+    body: "From black holes to tonight's launch, type a question in plain words. A team of AI agents plans it, fetches any live data and writes a clear answer with videos to watch next.",
     icon: <AskIcon />,
   },
   {
@@ -69,7 +69,7 @@ export function WhatKotaiDoes() {
       id="what-kotai-does"
       eyebrow="What it does"
       title="What KŌTAI does"
-      subtext="Plain questions in, checked answers out, with the live data drawn as charts."
+      subtext="Plain questions in, clear answers out, with live data drawn as charts and every number checked."
     >
       <RevealList className="mt-12 grid grid-cols-3 gap-6 max-lg:grid-cols-2 max-md:mt-8 max-md:grid-cols-1 max-md:gap-4">
         {ITEMS.map((item) => (
