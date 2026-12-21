@@ -1,5 +1,5 @@
 # Resources
-Every collected item, logged when added. Copy the matching line into the hackathon AI and Development Log when the item is used.
+Every collected item, logged when added.
 
 | Item | Folder | Source URL | Licence | Added |
 |---|---|---|---|---|

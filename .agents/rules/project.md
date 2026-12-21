@@ -30,10 +30,7 @@
 - Shared files (app/globals.css, package.json, these rules) change only in their own small PR.
 
 ## Logging
-- When you add anything taken from outside (a component, snippet, dataset, API), say its source so it can go in RESOURCES.md and the AI and Development Log.
-
-## AI development log (required)
-After every task, append an entry to docs/AI-DEVELOPMENT-LOG.md under today's date using the entry template at the bottom of that file: time (IST), short title, who, tool and model, a summary of the prompt, result, how it was tested, issues and fixes, and what changed after review. Never delete earlier entries.
+- When you add anything taken from outside (a component, snippet, dataset, API), say its source so it can go in RESOURCES.md.
 
 ## When you finish a task
 - Show the diff, list files changed, say how you tested it, then stop.
