@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { onPreloaded } from "@/components/site/preloader-signal";
 
 const POSTER_SRC = "/bg/sky-poster.jpg";
@@ -11,6 +12,10 @@ const VIDEO_MOBILE_SRC = "/bg/sky-mobile.mp4";
 // Tailwind's md breakpoint is 48rem (768px). Below it we use the mobile video.
 const MOBILE_QUERY = "(max-width: 47.99rem)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+// Pages whose own opaque 3D scene fills the whole screen. The sky is hidden
+// under them, so its video and meteors pause there to free the GPU.
+const COVERED_PATHS = new Set(["/orrery", "/orbit-live"]);
 
 // The video plays slower than recorded so the sky drifts instead of rushing.
 const PLAYBACK_RATE = 0.6;
@@ -73,6 +78,17 @@ export function SkyBackground() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [videoReady, setVideoReady] = useState(false);
+  const covered = COVERED_PATHS.has(usePathname());
+  const coveredRef = useRef(covered);
+  // Set by the effects below; called when the page starts or stops covering the sky.
+  const applyVideoRef = useRef<() => void>(() => {});
+  const applyMeteorsRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    coveredRef.current = covered;
+    applyVideoRef.current();
+    applyMeteorsRef.current();
+  }, [covered]);
 
   // Video: pick the source from matchMedia, poster only under reduced motion.
   useEffect(() => {
@@ -98,6 +114,10 @@ export function SkyBackground() {
     const mqReduced = window.matchMedia(REDUCED_MOTION_QUERY);
 
     const apply = () => {
+      if (coveredRef.current && !mqReduced.matches) {
+        video.pause();
+        return;
+      }
       if (mqReduced.matches) {
         setVideoReady(false);
         video.pause();
@@ -122,6 +142,7 @@ export function SkyBackground() {
     };
 
     apply();
+    applyVideoRef.current = apply;
     mqMobile.addEventListener("change", apply);
     mqReduced.addEventListener("change", apply);
 
@@ -130,6 +151,7 @@ export function SkyBackground() {
       video.removeEventListener("playing", onPlaying);
       mqMobile.removeEventListener("change", apply);
       mqReduced.removeEventListener("change", apply);
+      applyVideoRef.current = () => {};
     };
   }, []);
 
@@ -150,6 +172,9 @@ export function SkyBackground() {
     let nextShower = rand(GAP_MIN_S, GAP_MAX_S);
     let lastTime = 0;
     let raf = 0;
+    // Between meteors nothing is drawn, so the loop sleeps on a timer instead
+    // of clearing a full-screen canvas every frame.
+    let idle = 0;
 
     const resize = () => {
       width = window.innerWidth;
@@ -262,11 +287,22 @@ export function SkyBackground() {
         drawMeteor(m);
       }
 
+      if (meteors.length === 0) {
+        raf = 0;
+        const wait = nextShower;
+        idle = window.setTimeout(() => {
+          idle = 0;
+          nextShower = 0;
+          lastTime = 0;
+          raf = requestAnimationFrame(frame);
+        }, wait * 1000);
+        return;
+      }
       raf = requestAnimationFrame(frame);
     };
 
     const start = () => {
-      if (raf || mqReduced.matches || document.hidden) return;
+      if (raf || idle || mqReduced.matches || document.hidden || coveredRef.current) return;
       lastTime = 0;
       raf = requestAnimationFrame(frame);
     };
@@ -274,6 +310,8 @@ export function SkyBackground() {
     const stop = () => {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
+      if (idle) window.clearTimeout(idle);
+      idle = 0;
     };
 
     const onVisibility = () => {
@@ -297,12 +335,22 @@ export function SkyBackground() {
     const cancelWait = onPreloaded(() => {
       document.addEventListener("visibilitychange", onVisibility);
       mqReduced.addEventListener("change", onMotionChange);
+      applyMeteorsRef.current = () => {
+        if (coveredRef.current) {
+          stop();
+          meteors.length = 0;
+          ctx.clearRect(0, 0, width, height);
+        } else {
+          start();
+        }
+      };
       start();
     });
 
     return () => {
       cancelWait();
       stop();
+      applyMeteorsRef.current = () => {};
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
       mqReduced.removeEventListener("change", onMotionChange);
@@ -315,7 +363,9 @@ export function SkyBackground() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
       {/* Slight blur, lower saturation and a small scale so the blurred
-          edges stay off screen: a calm sky, not a busy photo. */}
+          edges stay off screen: a calm sky, not a busy photo. The playing
+          video skips the blur: a CSS blur on video is redone every frame and
+          makes every glass panel above it re-blur too. */}
       <Image
         src={POSTER_SRC}
         alt=""
@@ -332,7 +382,7 @@ export function SkyBackground() {
         playsInline
         preload="auto"
         tabIndex={-1}
-        className={`absolute inset-0 h-full w-full scale-[1.04] object-cover blur-[2px] saturate-[0.65] transition-opacity duration-700 ease-out motion-reduce:transition-none ${
+        className={`absolute inset-0 h-full w-full scale-[1.04] object-cover saturate-[0.65] transition-opacity duration-700 ease-out motion-reduce:transition-none ${
           videoReady ? "opacity-100" : "opacity-0"
         }`}
       />
