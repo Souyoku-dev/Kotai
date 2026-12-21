@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
     }));
   },
   turbopack: {
+    // satellite.js's WebAssembly runtimes hang the build; we only use its JS SGP4.
+    resolveAlias: {
+      "#wasm-single-thread": "./lib/orbit/satellite-wasm-stub.ts",
+      "#wasm-multi-thread": "./lib/orbit/satellite-wasm-stub.ts",
+    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
