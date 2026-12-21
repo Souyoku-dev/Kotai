@@ -1,0 +1,76 @@
+/* Ask page look. Every value here is built from the site colours in
+   app/globals.css, so the page can be restyled by changing these tokens
+   without touching the components. */
+.ask {
+  --ask-max: 46rem; /* reading width of the conversation */
+  --ask-radius: 1.5rem;
+  --ask-radius-sm: 0.875rem;
+  --ask-text: var(--starlight);
+  --ask-muted: color-mix(in srgb, var(--starlight) 68%, transparent);
+  --ask-faint: color-mix(in srgb, var(--starlight) 45%, transparent);
+  --ask-accent: var(--twilight-lilac);
+  --ask-accent-2: var(--horizon-pink);
+  --ask-surface: color-mix(in srgb, var(--ink) 70%, transparent);
+  --ask-surface-2: color-mix(in srgb, var(--violet-dusk) 12%, var(--ink));
+  --ask-line: color-mix(in srgb, var(--starlight) 10%, transparent);
+  --ask-line-strong: color-mix(in srgb, var(--twilight-lilac) 40%, transparent);
+  --ask-user-bubble: color-mix(in srgb, var(--violet-dusk) 32%, var(--ink));
+  --ask-glow: color-mix(in srgb, var(--violet-dusk) 35%, transparent);
+}
+
+/* Answer text: comfortable reading rhythm for paragraphs, lists and headings. */
+.ask-prose { color: var(--ask-text); font-size: 16.5px; line-height: 1.7; }
+.ask-prose > * + * { margin-top: 0.85em; }
+.ask-prose h3 {
+  margin-top: 1.5em;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ask-accent);
+}
+.ask-prose h3:first-child { margin-top: 0; }
+.ask-prose ul { padding-left: 1.1em; list-style: none; }
+.ask-prose li { position: relative; padding-left: 0.35em; }
+.ask-prose li + li { margin-top: 0.4em; }
+.ask-prose li::before {
+  content: "";
+  position: absolute;
+  left: -0.85em;
+  top: 0.72em;
+  width: 0.38em;
+  height: 0.38em;
+  border-radius: 999px;
+  background: var(--ask-accent);
+}
+.ask-prose strong { font-weight: 600; color: var(--starlight); }
+.ask-prose > p:first-child { font-size: 18px; line-height: 1.6; }
+
+/* "Thinking" label: a soft light sweep across the text. */
+.ask-shimmer {
+  background: linear-gradient(90deg, var(--ask-faint) 0%, var(--starlight) 50%, var(--ask-faint) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ask-shimmer 1.6s linear infinite;
+}
+@keyframes ask-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-shimmer { animation: none; color: var(--ask-muted); background: none; }
+}
+
+/* KŌTAI's avatar: a small planet with a ring of light. */
+.ask-avatar {
+  background:
+    radial-gradient(circle at 35% 30%, var(--starlight) 0%, var(--twilight-lilac) 28%, var(--violet-dusk) 62%, var(--dusk-blue) 100%);
+  box-shadow: 0 0 0 1px var(--ask-line-strong), 0 0 18px var(--ask-glow);
+}
+
+/* Horizontal video row: scrolls on small screens, no visible scrollbar. */
+.ask-rail { scrollbar-width: none; }
+.ask-rail::-webkit-scrollbar { display: none; }

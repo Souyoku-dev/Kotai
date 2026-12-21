@@ -1,267 +1,379 @@
 "use client";
 
+// Ask KŌTAI: a chat about anything in space. Questions about live things (the
+// ISS, asteroids, launches, NASA's picture of the day) are answered from live
+// feeds with every number checked; everything else is answered from general
+// space knowledge. A link like /ask?planet=Mars (from the Orrery) opens a
+// detailed analysis of that planet straight away.
+import "./ask.css";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import dynamic from "next/dynamic";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-  type ReactNode,
-} from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { ArrowUp, BadgeCheck, CircleAlert } from "lucide-react";
-import {
-  STARTER_QUESTIONS,
-  mockAsk,
-  type AskResponse,
-  type Fact,
-  type Step,
-} from "@/lib/mock/ask";
-import { FactChip } from "@/components/ask/fact-chip";
-import { AnswerCharts } from "@/components/ask/answer-charts";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { CosmicButton } from "@/components/ui/cosmic-button";
+  ArrowUp,
+  BadgeCheck,
+  BookOpen,
+  Check,
+  CircleAlert,
+  Copy,
+  Orbit,
+  Rocket,
+  SquarePen,
+  Sparkles,
+  Telescope,
+} from "lucide-react";
+import { mockAsk, type AskResponse, type Step } from "@/lib/mock/ask";
+import { AnswerText, answerPlainText } from "@/components/ask/answer-text";
+import { AnswerVideos } from "@/components/ask/answer-videos";
+import { PlanetStats } from "@/components/ask/planet-stats";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
+// Charts pull in a large chart library, so it loads only when an answer has charts.
+const AnswerCharts = dynamic(() => import("@/components/ask/answer-charts").then((m) => m.AnswerCharts), {
+  ssr: false,
+  loading: () => <div className="mt-6 h-56 rounded-[var(--ask-radius-sm)] bg-[var(--ask-line)] motion-safe:animate-pulse" />,
+});
 
 const AGENTS: Step["agent"][] = ["Guide", "Fetcher", "Explainer", "Checker"];
+const AGENT_NOTE: Record<string, string> = {
+  Guide: "Reading your question",
+  Fetcher: "Pulling the latest data",
+  Explainer: "Writing it up",
+  Checker: "Checking every number",
+};
 
-// Four starter questions for the empty state (one per live data source).
-const SUGGESTED = [
-  STARTER_QUESTIONS[0],
-  STARTER_QUESTIONS[1],
-  STARTER_QUESTIONS[3],
-  STARTER_QUESTIONS[4],
+// Starter ideas on the empty screen: two live-data questions and two big ones.
+const STARTERS = [
+  { icon: Orbit, title: "Where is the ISS right now?", hint: "Live position" },
+  { icon: Rocket, title: "When is the next rocket launch?", hint: "Live schedule" },
+  { icon: Telescope, title: "What would happen if I fell into a black hole?", hint: "Big questions" },
+  { icon: BookOpen, title: "Why is Mars red?", hint: "Planets" },
 ] as const;
 
-// Space kept clear above and below the conversation. The fixed navbar ends
-// 80px from the top (top-5 + 60px pill); the sticky chat box is about 64px tall
-// and sits 16px above the bottom edge. Each gets extra breathing room.
+const PLANET_NAMES = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"];
+
+// The fixed navbar ends about 80px from the top of the page.
 const NAV_CLEARANCE = "112px";
-const CHAT_CLEARANCE = "112px";
+const COMPOSER_CLEARANCE = "180px";
 
-const FOCUS_RING =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--twilight-lilac)]";
-
-const MUTED = "text-[color-mix(in_srgb,var(--starlight)_72%,transparent)]";
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ask-accent)]";
 
 type Message =
   | { id: string; role: "user"; text: string }
-  | { id: string; role: "assistant"; response: AskResponse };
+  | { id: string; role: "assistant"; question: string; response: AskResponse };
 
-function renderAnswerWithFacts(answer: string, facts: Fact[]): ReactNode[] {
-  const factMap = new Map(facts.map((fact) => [fact.id, fact]));
-  const parts = answer.split(/(\{\{[^}]+\}\})/g);
+function Avatar({ size = 28 }: { size?: number }) {
+  return <span aria-hidden="true" className="ask-avatar inline-block shrink-0 rounded-full" style={{ width: size, height: size }} />;
+}
 
-  return parts.map((part, index) => {
-    const match = /^\{\{([^}]+)\}\}$/.exec(part);
-    if (!match) return <span key={index}>{part}</span>;
-    const fact = factMap.get(match[1]);
-    if (!fact) return <span key={index}>{part}</span>;
-    return <FactChip key={`${fact.id}-${index}`} fact={fact} />;
-  });
+function SourceBadge({ response }: { response: AskResponse }) {
+  const base = "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px]";
+  if (response.facts.length === 0) {
+    return (
+      <span className={`${base} border-[var(--ask-line)] text-[var(--ask-muted)]`}>
+        <Sparkles size={13} aria-hidden="true" />
+        {response.planet ? "Planet guide" : "From space knowledge"}
+      </span>
+    );
+  }
+  if (response.verified) {
+    return (
+      <span className={`${base} border-[color-mix(in_srgb,var(--verified)_45%,transparent)] bg-[color-mix(in_srgb,var(--verified)_10%,transparent)] text-[var(--verified)]`}>
+        <BadgeCheck size={13} aria-hidden="true" />
+        Every number verified
+      </span>
+    );
+  }
+  return (
+    <span className={`${base} border-[color-mix(in_srgb,var(--warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] text-[var(--warning)]`}>
+      <CircleAlert size={13} aria-hidden="true" />
+      Not verified
+    </span>
+  );
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard?.writeText(text).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1600);
+        });
+      }}
+      aria-label={copied ? "Copied" : "Copy answer"}
+      className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12.5px] text-[var(--ask-faint)] transition-colors hover:bg-[var(--ask-line)] hover:text-[var(--starlight)] motion-reduce:transition-none ${FOCUS}`}
+    >
+      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
 }
 
 function StepList({ steps }: { steps: Step[] }) {
   return (
-    <ol className="flex flex-col gap-2">
-      {steps.map((step, idx) => {
-        const isRejected = step.status === "rejected";
-        const accent = isRejected
-          ? "text-[var(--horizon-pink)]"
-          : step.status === "retry"
-            ? "text-[var(--twilight-lilac)]"
-            : "text-[var(--starlight)]";
-
-        return (
-          <li
-            key={`${step.agent}-${step.status}-${idx}`}
-            className={`rounded-xl border px-3 py-2.5 ${
-              isRejected
-                ? "border-[color-mix(in_srgb,var(--horizon-pink)_45%,transparent)]"
-                : "border-[var(--glass-border)]"
-            } bg-[color-mix(in_srgb,var(--ink)_55%,transparent)]`}
+    <ol className="flex flex-col gap-1.5">
+      {steps.map((step, i) => (
+        <li key={`${step.agent}-${i}`} className="flex gap-3 text-[13.5px] leading-snug">
+          <span
+            className={`w-20 shrink-0 font-mono text-[12px] ${
+              step.status === "rejected" ? "text-[var(--horizon-pink)]" : step.status === "retry" ? "text-[var(--ask-accent)]" : "text-[var(--ask-faint)]"
+            }`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className={`font-mono text-[12px] font-medium ${accent}`}>
-                {step.agent} · {step.status}
-              </span>
-              <span className="font-mono text-[11px] text-[color-mix(in_srgb,var(--starlight)_60%,transparent)]">
-                {step.ms} ms
-              </span>
-            </div>
-            <p
-              className={`mt-1 font-sans text-[14px] leading-snug ${
-                isRejected ? "text-[var(--horizon-pink)]" : MUTED
-              }`}
-            >
-              {step.note}
-            </p>
-          </li>
-        );
-      })}
+            {step.agent}
+          </span>
+          <span className={step.status === "rejected" ? "text-[var(--horizon-pink)]" : "text-[var(--ask-muted)]"}>{step.note}</span>
+          <span className="ml-auto shrink-0 font-mono text-[11px] text-[var(--ask-faint)]">{step.ms} ms</span>
+        </li>
+      ))}
     </ol>
   );
 }
 
-function AnswerCard({
+function Answer({
+  id,
+  question,
   response,
-  onSelectFollowUp,
-  disabled,
-  anchorId,
+  onFollowUp,
+  busy,
 }: {
+  id: string;
+  question: string;
   response: AskResponse;
-  onSelectFollowUp: (question: string) => void;
-  disabled: boolean;
-  anchorId?: string;
+  onFollowUp: (q: string) => void;
+  busy: boolean;
 }) {
-  const prefersReducedMotion = useReducedMotion();
-
+  const reduce = useReducedMotion();
   return (
-    <motion.div
-      id={anchorId}
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+    <motion.article
+      id={id}
+      initial={reduce ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      className="w-full self-start"
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="flex gap-4 max-sm:gap-3"
     >
-      <Card className="gap-0 rounded-2xl rounded-tl-md border-[var(--glass-border)] bg-[var(--glass-bg-strong)] py-0 backdrop-blur-[18px]">
-        <div className="flex items-center justify-between gap-3 px-6 pt-5 max-md:px-4 max-md:pt-4">
-          <span className="font-mono text-[12px] tracking-[0.18em] text-[var(--twilight-lilac)] uppercase">
-            KŌTAI
-          </span>
-          {response.verified ? (
-            <Badge
-              variant="outline"
-              className="border-[color-mix(in_srgb,var(--verified)_50%,transparent)] bg-[color-mix(in_srgb,var(--verified)_12%,transparent)] font-mono text-[11px] tracking-[0.06em] text-[var(--verified)]"
-            >
-              <BadgeCheck aria-hidden="true" />
-              Every number verified
-            </Badge>
-          ) : (
-            <Badge
-              variant="outline"
-              className="border-[color-mix(in_srgb,var(--warning)_50%,transparent)] bg-[color-mix(in_srgb,var(--warning)_12%,transparent)] font-mono text-[11px] tracking-[0.06em] text-[var(--warning)]"
-            >
-              <CircleAlert aria-hidden="true" />
-              Not verified
-            </Badge>
-          )}
+      <div className="pt-1 max-sm:hidden">
+        <Avatar />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="text-[14px] font-semibold text-[var(--starlight)]">KŌTAI</span>
+          <SourceBadge response={response} />
         </div>
 
-        <div className="px-6 pt-3 max-md:px-4">
-          <p className="font-sans text-[16px] leading-relaxed text-[var(--starlight)]">
-            {renderAnswerWithFacts(response.answer, response.facts)}
-          </p>
+        {response.planet ? <PlanetStats planet={response.planet} /> : null}
+        <AnswerText answer={response.answer} facts={response.facts} />
+        {response.charts?.length ? <AnswerCharts charts={response.charts} /> : null}
+        <AnswerVideos query={response.planet ?? question} />
 
-          <AnswerCharts charts={response.charts} />
-
-          {response.followUps.length > 0 ? (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {response.followUps.map((question) => (
+        {response.followUps.length > 0 ? (
+          <div className="mt-6">
+            <h4 className="mb-2 text-[12px] font-medium tracking-[0.1em] text-[var(--ask-faint)] uppercase">Keep exploring</h4>
+            <div className="flex flex-col items-start gap-1.5">
+              {response.followUps.map((q) => (
                 <button
-                  key={question}
+                  key={q}
                   type="button"
-                  disabled={disabled}
-                  onClick={() => onSelectFollowUp(question)}
-                  className={`cursor-pointer rounded-full border border-[color-mix(in_srgb,var(--starlight)_18%,transparent)] bg-[color-mix(in_srgb,var(--violet-dusk)_14%,transparent)] px-3.5 py-1.5 font-sans text-[13px] text-[var(--starlight)] transition-colors duration-150 hover:border-[var(--glass-border-hover)] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${FOCUS_RING}`}
+                  disabled={busy}
+                  onClick={() => onFollowUp(q)}
+                  className={`rounded-xl border border-[var(--ask-line)] px-3.5 py-2 text-left text-[14px] text-[var(--starlight)] transition-colors hover:border-[var(--ask-line-strong)] hover:bg-[var(--ask-surface-2)] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${FOCUS}`}
                 >
-                  {question}
+                  {q}
                 </button>
               ))}
             </div>
+          </div>
+        ) : null}
+
+        <div className="mt-5 flex items-center gap-1 border-t border-[var(--ask-line)] pt-2">
+          <CopyButton text={answerPlainText(response.answer, response.facts)} />
+          {response.steps.length > 0 ? (
+            <Accordion className="min-w-0 flex-1">
+              <AccordionItem value="steps" className="border-b-0">
+                <AccordionTrigger className={`justify-end gap-2 py-1 text-[12.5px] font-normal text-[var(--ask-faint)] hover:text-[var(--starlight)] hover:no-underline ${FOCUS}`}>
+                  How this was checked
+                </AccordionTrigger>
+                <AccordionContent>
+                  <StepList steps={response.steps} />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           ) : null}
         </div>
-
-        <Separator className="mt-5 bg-[var(--glass-border)]" />
-
-        <Accordion className="px-6 max-md:px-4">
-          <AccordionItem value="steps" className="border-b-0">
-            <AccordionTrigger
-              className={`font-mono text-[12px] tracking-[0.08em] text-[color-mix(in_srgb,var(--starlight)_80%,transparent)] uppercase hover:text-[var(--starlight)] ${FOCUS_RING}`}
-            >
-              How this was checked ({response.steps.length} steps)
-            </AccordionTrigger>
-            <AccordionContent>
-              <StepList steps={response.steps} />
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      </Card>
-    </motion.div>
+      </div>
+    </motion.article>
   );
 }
 
-function TypingIndicator({ agent }: { agent: Step["agent"] }) {
+function Thinking({ agent }: { agent: number }) {
   return (
-    <div className="glass inline-flex items-center gap-3 self-start rounded-2xl rounded-tl-md px-4 py-3">
-      <span aria-hidden="true" className="flex items-center gap-1">
-        {[0, 1, 2].map((dot) => (
-          <span
-            key={dot}
-            className="typing-dot size-1.5 rounded-full bg-[var(--twilight-lilac)]"
-            style={{ animationDelay: `${dot * 0.15}s` }}
-          />
-        ))}
-      </span>
-      <span className={`font-mono text-[12px] tracking-[0.06em] ${MUTED}`}>
-        {agent} is working…
-      </span>
+    <div className="flex gap-4 max-sm:gap-3" aria-hidden="true">
+      <div className="pt-0.5 max-sm:hidden">
+        <Avatar />
+      </div>
+      <div>
+        <p className="ask-shimmer text-[15px]">{AGENT_NOTE[AGENTS[agent]]}…</p>
+        <div className="mt-2 flex gap-1.5">
+          {AGENTS.map((a, i) => (
+            <span
+              key={a}
+              className={`rounded-full border px-2 py-0.5 font-mono text-[11px] transition-colors motion-reduce:transition-none ${
+                i === agent ? "border-[var(--ask-line-strong)] text-[var(--starlight)]" : "border-[var(--ask-line)] text-[var(--ask-faint)]"
+              }`}
+            >
+              {a}
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
+  );
+}
+
+function Composer({
+  value,
+  onChange,
+  onSend,
+  busy,
+  inputRef,
+  autoFocus,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSend: () => void;
+  busy: boolean;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
+  autoFocus?: boolean;
+}) {
+  // The box grows with the question, up to about six lines.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
+  }, [value, inputRef]);
+
+  function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      onSend();
+    }
+  }
+
+  const canSend = !busy && value.trim().length > 0;
+  return (
+    <form
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        onSend();
+      }}
+      aria-busy={busy}
+      className="flex items-end gap-2 rounded-[var(--ask-radius)] border border-[var(--ask-line)] bg-[var(--glass-bg-strong)] p-2 pl-5 shadow-[0_16px_50px_color-mix(in_srgb,var(--ink)_55%,transparent)] backdrop-blur-[18px] transition-colors focus-within:border-[var(--ask-line-strong)] motion-reduce:transition-none"
+    >
+      <textarea
+        ref={inputRef}
+        rows={1}
+        value={value}
+        autoFocus={autoFocus}
+        maxLength={300}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
+        enterKeyHint="send"
+        placeholder={busy ? "KŌTAI is thinking…" : "Ask anything about space…"}
+        aria-label="Ask KŌTAI anything about space"
+        className="min-w-0 flex-1 resize-none bg-transparent py-2.5 text-[16px] leading-6 text-[var(--starlight)] outline-none placeholder:text-[var(--ask-faint)]"
+      />
+      <button
+        type="submit"
+        disabled={!canSend}
+        aria-label="Send question"
+        className={`grid size-10 shrink-0 place-items-center rounded-full bg-[var(--starlight)] text-[var(--ink)] transition-opacity disabled:cursor-not-allowed disabled:opacity-30 motion-reduce:transition-none ${FOCUS}`}
+      >
+        <ArrowUp size={18} aria-hidden="true" />
+      </button>
+    </form>
   );
 }
 
 export function AskClient() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [activeAgentIndex, setActiveAgentIndex] = useState(0);
-  const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [agent, setAgent] = useState(0);
+  const [announce, setAnnounce] = useState("");
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const idCounter = useRef(0);
-  const prefersReducedMotion = useReducedMotion();
+  const ids = useRef(0);
+  const started = useRef(false);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
-    if (!loading) return;
+    if (!busy) return;
+    const t = setInterval(() => setAgent((a) => Math.min(a + 1, AGENTS.length - 1)), 1100);
+    return () => clearInterval(t);
+  }, [busy]);
 
-    const interval = setInterval(() => {
-      setActiveAgentIndex((prev) => (prev + 1) % AGENTS.length);
-    }, 900);
+  const ask = useCallback(
+    async (raw: string, planet?: string) => {
+      const question = raw.trim();
+      if (!question || busy) return;
+      const context = messages.filter((m) => m.role === "user").slice(-3).map((m) => (m as { text: string }).text);
 
-    return () => clearInterval(interval);
-  }, [loading]);
+      setInput("");
+      setMessages((prev) => [...prev, { id: `u-${++ids.current}`, role: "user", text: question }]);
+      setAgent(0);
+      setBusy(true);
+      setAnnounce("KŌTAI is working on your question.");
 
-  // A link like /ask?q=… (from Explore) fills in the question box; it is not
-  // sent until the person presses send.
+      let response: AskResponse;
+      try {
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, context, ...(planet ? { planet } : {}) }),
+        });
+        if (!res.ok) throw new Error("Ask API failed");
+        response = await res.json();
+      } catch {
+        response = await mockAsk(question);
+        response.model = `${response.model} SAMPLE`;
+      }
+      setMessages((prev) => [...prev, { id: `a-${++ids.current}`, role: "assistant", question, response }]);
+      setAnnounce(response.verified ? "New verified answer from KŌTAI." : "New answer from KŌTAI.");
+      setBusy(false);
+    },
+    [busy, messages],
+  );
+
+  // /ask?planet=Mars runs a planet analysis at once; /ask?q=… only fills the box.
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("q")?.trim();
-    if (!q) return;
+    if (started.current) return;
+    started.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const planetParam = params.get("planet")?.trim().toLowerCase();
+    const planet = PLANET_NAMES.find((p) => p.toLowerCase() === planetParam);
     const frame = requestAnimationFrame(() => {
-      setInput(q.slice(0, 300));
-      inputRef.current?.focus();
+      if (planet) {
+        void ask(`Give me a detailed analysis of ${planet}`, planet);
+        return;
+      }
+      const q = params.get("q")?.trim();
+      if (q) {
+        setInput(q.slice(0, 300));
+        inputRef.current?.focus();
+      }
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [ask]);
 
-  // Give focus back to the chat box once an answer arrives.
-  useEffect(() => {
-    if (!loading && messages.length > 0) inputRef.current?.focus();
-  }, [loading, messages.length]);
-
-  // Keep answers clear of the fixed navbar and the sticky chat box: the page
-  // scrolls with padding equal to both, so scrollIntoView never lands under them.
+  // Keep answers clear of the navbar and the docked question box.
   useEffect(() => {
     const root = document.documentElement;
     const { scrollPaddingTop, scrollPaddingBottom } = root.style;
     root.style.scrollPaddingTop = NAV_CLEARANCE;
-    root.style.scrollPaddingBottom = CHAT_CLEARANCE;
+    root.style.scrollPaddingBottom = COMPOSER_CLEARANCE;
     return () => {
       root.style.scrollPaddingTop = scrollPaddingTop;
       root.style.scrollPaddingBottom = scrollPaddingBottom;
@@ -270,164 +382,124 @@ export function AskClient() {
 
   useEffect(() => {
     if (messages.length === 0) return;
-    const behavior = prefersReducedMotion ? "auto" : "smooth";
+    const behavior = reduce ? "auto" : "smooth";
     const last = messages[messages.length - 1];
-    // A new answer is shown from its first line; otherwise follow the end.
-    if (!loading && last?.role === "assistant") {
+    if (!busy && last.role === "assistant") {
       document.getElementById(`answer-${last.id}`)?.scrollIntoView({ behavior, block: "start" });
+      inputRef.current?.focus({ preventScroll: true });
       return;
     }
     endRef.current?.scrollIntoView({ behavior, block: "end" });
-  }, [messages, loading, prefersReducedMotion]);
+  }, [messages, busy, reduce]);
 
-  async function submitQuestion(raw: string) {
-    const question = raw.trim();
-    if (!question || loading) return;
-
-    const userId = `u-${++idCounter.current}`;
-    setInput("");
-    setMessages((prev) => [...prev, { id: userId, role: "user", text: question }]);
-    setActiveAgentIndex(0);
-    setLoading(true);
-    setLiveAnnouncement("KŌTAI agents are working on your question.");
-
-    try {
-      let response: Awaited<ReturnType<typeof mockAsk>>;
-
-      try {
-        const apiResponse = await fetch("/api/ask", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question }),
-        });
-
-        if (!apiResponse.ok) throw new Error("Ask API failed");
-
-        response = await apiResponse.json();
-      } catch {
-        response = await mockAsk(question);
-        response.model = `${response.model} SAMPLE`;
-      }
-      const assistantId = `a-${++idCounter.current}`;
-      setMessages((prev) => [
-        ...prev,
-        { id: assistantId, role: "assistant", response },
-      ]);
-      const status = response.verified
-        ? "New verified answer from KŌTAI."
-        : "New answer from KŌTAI.";
-      setLiveAnnouncement(status);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void submitQuestion(input);
-  }
-
-  const isEmpty = messages.length === 0 && !loading;
-  const canSend = !loading && input.trim().length > 0;
+  const empty = messages.length === 0 && !busy;
 
   return (
-    <div
-      className="mx-auto flex min-h-[100svh] w-full max-w-3xl flex-col px-6 pt-[var(--ask-nav-clearance)] pb-6 max-md:px-3"
-      style={{ "--ask-nav-clearance": NAV_CLEARANCE } as CSSProperties}
-    >
+    <div className="ask relative mx-auto flex min-h-[100svh] w-full max-w-[var(--ask-max)] flex-col px-6 pt-[112px] max-md:px-4">
       <div aria-live="polite" className="sr-only">
-        {liveAnnouncement}
+        {announce}
       </div>
 
-      {isEmpty ? (
-        <motion.section
-          aria-labelledby="ask-heading"
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          className="glass my-auto flex flex-col items-center rounded-3xl px-10 py-12 text-center max-md:px-5 max-md:py-8"
-        >
-          <p className="font-mono text-[12px] tracking-[0.2em] text-[var(--twilight-lilac)] uppercase">
-            Ask KŌTAI
-          </p>
-          <h1
-            id="ask-heading"
-            className="mt-3 text-[clamp(28px,3.6vw,44px)] leading-tight tracking-[0.08em] uppercase"
+      <AnimatePresence mode="wait" initial={false}>
+        {empty ? (
+          <motion.section
+            key="empty"
+            aria-labelledby="ask-heading"
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className="my-auto flex flex-col items-center pb-16 text-center"
           >
-            What do you want to know?
-          </h1>
-          <p className={`mx-auto mt-4 max-w-[520px] font-sans text-[17px] leading-relaxed ${MUTED}`}>
-            Space questions answered with live NASA and ISRO data. Every number
-            verified.
-          </p>
-
-          <ul className="mt-8 grid w-full grid-cols-2 gap-3 max-sm:grid-cols-1">
-            {SUGGESTED.map((question) => (
-              <li key={question}>
-                <button
-                  type="button"
-                  onClick={() => void submitQuestion(question)}
-                  className={`flex h-full min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[var(--glass-border)] bg-[color-mix(in_srgb,var(--ink)_45%,transparent)] px-4 py-3 text-left font-sans text-[15px] text-[var(--starlight)] transition-colors duration-150 hover:border-[var(--glass-border-hover)] hover:bg-[color-mix(in_srgb,var(--violet-dusk)_16%,transparent)] motion-reduce:transition-none ${FOCUS_RING}`}
-                >
-                  {question}
-                  <span aria-hidden="true" className="text-[var(--twilight-lilac)]">
-                    →
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </motion.section>
-      ) : (
-        <section aria-label="Conversation" className="flex flex-col gap-6 pt-2 pb-8">
-          {messages.map((message) =>
-            message.role === "user" ? (
-              <motion.div
-                key={message.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.16 }}
-                className="max-w-[85%] self-end rounded-2xl rounded-br-md border border-[color-mix(in_srgb,var(--twilight-lilac)_35%,transparent)] bg-[color-mix(in_srgb,var(--violet-dusk)_30%,var(--ink))] px-4 py-3 font-sans text-[16px] text-[var(--starlight)]"
+            <Avatar size={52} />
+            <h1 id="ask-heading" className="mt-6 font-sans text-[clamp(28px,3.4vw,40px)] font-semibold tracking-tight normal-case">
+              What are you curious about?
+            </h1>
+            <p className="mt-3 max-w-[30rem] text-[16px] leading-relaxed text-[var(--ask-muted)]">
+              Ask me anything about space. Live things like the ISS, asteroids and launches come with checked numbers, and I&rsquo;ll find you a video or two.
+            </p>
+            <div className="mt-8 w-full">
+              <Composer value={input} onChange={setInput} onSend={() => void ask(input)} busy={busy} inputRef={inputRef} autoFocus />
+            </div>
+            <ul className="mt-4 grid w-full grid-cols-2 gap-2.5 max-sm:grid-cols-1">
+              {STARTERS.map(({ icon: Icon, title, hint }) => (
+                <li key={title}>
+                  <button
+                    type="button"
+                    onClick={() => void ask(title)}
+                    className={`group flex h-full w-full items-start gap-3 rounded-[var(--ask-radius-sm)] border border-[var(--ask-line)] bg-[var(--ask-surface)] px-4 py-3.5 text-left transition-colors hover:border-[var(--ask-line-strong)] hover:bg-[var(--ask-surface-2)] motion-reduce:transition-none ${FOCUS}`}
+                  >
+                    <Icon size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--ask-accent)]" />
+                    <span>
+                      <span className="block text-[14.5px] leading-snug text-[var(--starlight)]">{title}</span>
+                      <span className="mt-0.5 block text-[12px] text-[var(--ask-faint)]">{hint}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </motion.section>
+        ) : (
+          <motion.section
+            key="chat"
+            aria-label="Conversation"
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex flex-1 flex-col gap-10 pt-4 pb-[200px]"
+          >
+            <div className="flex justify-end">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setMessages([]);
+                  setInput("");
+                  window.history.replaceState(null, "", "/ask");
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-full border border-[var(--ask-line)] px-3 py-1.5 text-[13px] text-[var(--ask-muted)] transition-colors hover:text-[var(--starlight)] disabled:opacity-40 motion-reduce:transition-none ${FOCUS}`}
               >
-                {message.text}
-              </motion.div>
-            ) : (
-              <AnswerCard
-                key={message.id}
-                anchorId={`answer-${message.id}`}
-                response={message.response}
-                onSelectFollowUp={(q) => void submitQuestion(q)}
-                disabled={loading}
-              />
-            )
-          )}
+                <SquarePen size={14} aria-hidden="true" />
+                New chat
+              </button>
+            </div>
+            {messages.map((m) =>
+              m.role === "user" ? (
+                <motion.div
+                  key={m.id}
+                  initial={reduce ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="max-w-[80%] self-end rounded-[1.25rem] rounded-br-md bg-[var(--ask-user-bubble)] px-4 py-2.5 text-[15.5px] leading-relaxed text-[var(--starlight)]"
+                >
+                  {m.text}
+                </motion.div>
+              ) : (
+                <Answer
+                  key={m.id}
+                  id={`answer-${m.id}`}
+                  question={m.question}
+                  response={m.response}
+                  onFollowUp={(q) => void ask(q)}
+                  busy={busy}
+                />
+              ),
+            )}
+            {busy ? <Thinking agent={agent} /> : null}
+            <div ref={endRef} />
+          </motion.section>
+        )}
+      </AnimatePresence>
 
-          {loading ? <TypingIndicator agent={AGENTS[activeAgentIndex]} /> : null}
-          <div ref={endRef} />
-        </section>
-      )}
-
-      <form
-        onSubmit={handleFormSubmit}
-        aria-busy={loading}
-        className="glass-strong sticky bottom-4 z-20 mt-auto flex w-full items-center gap-2 rounded-2xl p-2 pl-5 shadow-[0_12px_40px_color-mix(in_srgb,var(--ink)_45%,transparent)] focus-within:ring-2 focus-within:ring-[var(--glass-border-hover)] max-md:bottom-3 max-md:pl-4"
-      >
-        <input
-          ref={inputRef}
-          type="text"
-          value={input}
-          disabled={loading}
-          enterKeyHint="send"
-          onChange={(event) => setInput(event.target.value)}
-          placeholder={loading ? "KŌTAI is checking the data…" : "Ask KŌTAI anything about space…"}
-          aria-label="Ask KŌTAI anything about space"
-          className="min-w-0 flex-1 bg-transparent py-2 font-sans text-[16px] text-[var(--starlight)] outline-none placeholder:text-[color-mix(in_srgb,var(--starlight)_55%,transparent)] disabled:opacity-60"
-        />
-        <CosmicButton type="submit" disabled={!canSend} ariaLabel="Send question" className="shrink-0">
-          <ArrowUp aria-hidden="true" className="size-4" />
-          <span className="max-sm:hidden">Send</span>
-        </CosmicButton>
-      </form>
+      {!empty ? (
+        <div className="fixed inset-x-0 bottom-0 z-20 px-6 pt-10 pb-5 max-md:px-3 max-md:pb-3 [background:linear-gradient(to_top,var(--ink)_35%,transparent)]">
+          <div className="mx-auto max-w-[var(--ask-max)]">
+            <Composer value={input} onChange={setInput} onSend={() => void ask(input)} busy={busy} inputRef={inputRef} />
+            <p className="mt-2 text-center text-[11.5px] text-[var(--ask-faint)]">
+              Numbers from live feeds are checked against their source. General answers can still be wrong now and then.
+            </p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
