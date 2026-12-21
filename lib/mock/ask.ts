@@ -25,6 +25,8 @@ export type AskResponse = {
   followUps: string[];
   model: string;
   charts?: Chart[];
+  /** Set when the answer is a planet analysis asked for from the Orrery. */
+  planet?: string;
 };
 
 export const STARTER_QUESTIONS = [

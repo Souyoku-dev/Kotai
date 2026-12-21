@@ -16,7 +16,7 @@ function keywordGuess(q: string): GuideOutput {
   if (/asteroid|neo\b|near[- ]earth|meteor/.test(s)) t.push("asteroids");
   if (/launch|rocket|isro|spacex|lift ?off/.test(s)) t.push("launches");
   if (/picture|apod|image of the day|photo of the day/.test(s)) t.push("apod");
-  const space = /space|planet|star|galax|universe|moon|sun\b|solar|orbit|astronaut|rocket|nasa|isro|esa\b|black hole|nebula|comet|meteor|mars|jupiter|saturn|venus|mercury|neptune|uranus|pluto|telescope|cosmos|gravity|light.?year|alien|exoplanet|satellite|eclipse|asteroid|iss\b/.test(s);
+  const space = /space|planet|star|galax|universe|moon|lunar|sun\b|solar|orbit|astronaut|cosmonaut|rocket|nasa|isro|esa\b|jaxa|spacex|black hole|nebula|comet|meteor|mars|jupiter|saturn|venus|mercury|neptune|uranus|pluto|earth|telescope|hubble|webb|jwst|cosmos|cosmic|gravity|light.?year|alien|exoplanet|satellite|eclipse|asteroid|iss\b|big bang|dark matter|dark energy|quasar|pulsar|supernova|aurora|constellation|zodiacal|climate|ozone|astronom|astrophys|cosmolog|chandrayaan|gaganyaan|artemis|apollo/.test(s);
   return { topics: t, inScope: t.length > 0 || space };
 }
 
@@ -25,7 +25,9 @@ export async function runGuide(question: string): Promise<GuideOutput> {
 Allowed topics: "iss" (International Space Station position/speed/altitude),
 "asteroids" (near-Earth asteroids this week), "launches" (upcoming rocket
 launches, including ISRO), "apod" (NASA astronomy picture of the day).
-Pick the topics whose LIVE data is needed to answer it (zero or more). inScope is true for ANY question about space, astronomy, astronauts, rockets, planets or the universe, even if no topic is needed. inScope is false only if it is not about space at all.
+Pick the topics whose LIVE data is needed to answer it (zero or more). Pick none when the question is general knowledge.
+inScope is true for ANY question touching space in any way: astronomy, astrophysics, cosmology, planets, moons, stars, galaxies, black holes, the Sun, the sky at night, eclipses, rockets, spaceflight, astronauts, space agencies and their history, satellites, Earth and its climate as seen from space, life beyond Earth, space careers, and the real science behind space in films or books. When in doubt, it is in scope.
+inScope is false only if the question has nothing to do with space at all.
 Question: "${question}"
 Reply ONLY with JSON: {"topics":["..."],"inScope":true}`;
 
